@@ -781,7 +781,9 @@ const SCENES = {
   gate: { name: "校門口", topics: ["校外教學", "夏令營", "認識校園"] },
 };
 const sceneOf = t => Object.keys(SCENES).find(k => SCENES[k].topics.includes(t)) || "classroom";
-const st = { dialect: DIALECTS[0], level: "easy", qs: [], i: 0, score: 0, fu: 0, log: [], scene: null, elapsed: 0 };
+// 一局 7 題由易到難：前 3 題初級（2 個別主題的答句）、中間 3 題中級（1 個同主題近誘答＋1 個別主題）、最後 1 題進階（2 個近誘答）
+const ROUND_LEVELS = ["easy", "easy", "easy", "mid", "mid", "mid", "hard"];
+const st = { dialect: DIALECTS[0], level: null, qs: [], i: 0, score: 0, fu: 0, log: [], scene: null, elapsed: 0 };
 // 計時（兩關合計）：只在玩家作答時走；教學、對話、轉場、動畫時暫停。只拿來排名，不扣分。
 const timer = {
   base: 0, seg: 0, on: false,
@@ -820,10 +822,14 @@ function buildRound() {
     return false;
   }
   if (!pickScene(0)) return [];
-  return shuffle(selected).map(item => {
-    const far = [...new Map(bank.filter(x => x.decoy && x.topic !== item.topic && x.a.h !== item.a.h).map(x => [x.a.h, x.a])).values()];   // 同一句答句（例如 108、110 共用）只算一次
-    const wrong = st.level === "hard" ? item.near.slice() : st.level === "mid" ? [pick(item.near, 1)[0], pick(far, 1)[0]] : pick(far, 2);
-    return { item, opts: shuffle([{ ...item.a, right: true }, ...wrong.map(w => ({ ...w, right: false }))]) };
+  return shuffle(selected).map((item, i) => {
+    const far = [...new Map(bank.filter(x => x.decoy && x.topic !== item.topic && x.a.h !== item.a.h).map(x => [x.a.h, x.a])).values()];   // 同一句答句只算一次
+    const level = st.level || ROUND_LEVELS[i] || "hard";
+    const near = level === "hard" ? item.near.slice() : level === "mid" ? pick(item.near, 1) : [];
+    // 有些近誘答剛好也是別題的答句：別主題的選項要避開已經選的近誘答，免得出現兩個一樣的選項
+    const rest = far.filter(x => !near.some(n => n.h === x.h));
+    const wrong = [...near, ...pick(rest, 2 - near.length)];
+    return { item, level, opts: shuffle([{ ...item.a, right: true }, ...wrong.map(w => ({ ...w, right: false }))]) };
   });
 }
 
@@ -1259,7 +1265,7 @@ function chipRow(el, items, cur, onPick) {
   });
 }
 chipRow($("dialects"), DIALECTS.map(d => [d, d]), st.dialect, d => st.dialect = d);
-// 難度：說明頁不放選單（版面同穿搭小達人），先用網址參數 ?level=easy|mid|hard
+// 難度：平常照 ROUND_LEVELS 由易到難；測試時可用網址參數 ?level=easy|mid|hard 讓整局同一種難度
 const qLevel = new URLSearchParams(location.search).get("level"); if (LEVELS[qLevel]) st.level = qLevel;
 // 音樂按鈕：只開關背景音樂（記在 localStorage）；題目語音和音效一律照常播放
 function setMusic(on) {

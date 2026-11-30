@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>午休驅魔記｜第一關題目檢查</title>
-<!-- 檢查用：不玩遊戲，直接列出全部題目（隨機順序），用和遊戲相同的規則抽誘答，確認題目、答案、誘答合不合情境。
+<!-- 檢查用：不玩遊戲，依題號列出全部題目，每題固定顯示「正解＋2 個近誘答」（遊戲中級、進階會用到的選項一次看完），
+     看完按「這題看完了」，進度記在瀏覽器；題目或選項改過，該題會自動變回沒看完。
+     遠誘答是別的主題的答句（遊戲初級、中級用），不在這裡逐一列。
      資料：data.js（window.QUIZ）；音檔：audio/<腔>/<序號>.mp3
-     抽誘答規則同 dream1.html 的 buildRound()。
      標記：存在這台瀏覽器的 localStorage（quizCheckMarks.v2）；按「複製標記」把文字貼給 Claude，再改進 make_pairs.py。
      題號 id 與句子序號 6 腔共用，所以在任一腔標的，6 腔都算。 -->
 <style>
@@ -27,7 +28,23 @@
   .legend b { padding: 1px 6px; border-radius: 4px; color: #fff; font-weight: 500; }
   .q { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
   .q.marked { border-left-color: var(--bad); }
-  .onlyMarked .q:not(.marked) { display: none; }
+  .q.done { border-left-color: var(--ok); }
+  .q.done.marked { border-left-color: var(--bad); }
+  .f-todo .q.done, .f-marked .q:not(.marked) { display: none; }
+  .mk.done.on { background: var(--ok); }
+  #progress { font-size: 14px; background: #1f9d55; padding: 2px 12px; border-radius: 99px; font-weight: 700; }
+  /* 遠誘答候選：每題列出遊戲可能抽到的所有遠誘答 */
+  .farbox { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .farbox .lbl { font-size: 13px; color: var(--far); font-weight: 700; margin-bottom: 6px; }
+  .farbox .lbl small { color: var(--sub); font-weight: 400; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 8px; }
+  .chip { font: inherit; text-align: left; padding: 3px 8px; border-radius: 6px; border: 1px solid transparent; background: #f7f5fb; cursor: pointer; line-height: 1.35; }
+  .chip:hover { border-color: var(--far); }
+  .chip b { font-size: 14px; font-weight: 600; display: block; }
+  .chip small { font-size: 12px; color: var(--sub); }
+  .chip.on { background: var(--warnbg); border-color: var(--warn); }
+  .chip.on b::before { content: "✓ 也答得通："; color: var(--warn); }
+  .empty { text-align: center; color: var(--sub); padding: 40px 0; display: none; }
   .q-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 8px; }
   .q-no { font-weight: 800; font-size: 18px; color: var(--acc); }
   .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: #efe9f6; color: var(--acc); }
@@ -83,31 +100,30 @@
   <div class="row">
     <h1>第一關題目檢查</h1>
     <label>腔調 <select id="dia"></select></label>
-    <label>難度 <select id="lv">
-      <option value="easy">初級（2 個遠誘答）</option>
-      <option value="mid">中級（近 1＋遠 1）</option>
-      <option value="hard">進階（2 個近誘答）</option>
+    <span id="progress">已看完 0 / 0</span>
+    <label>顯示 <select id="filter">
+      <option value="todo">還沒看完的</option>
+      <option value="all">全部</option>
+      <option value="marked">有標記的</option>
     </select></label>
-    <button id="again">重新抽</button>
     <label><input type="checkbox" id="hide"> 先藏答案</label>
-    <span class="note" id="count"></span>
   </div>
   <div class="row">
     <span id="markCount">已標 0 題</span>
-    <label><input type="checkbox" id="onlyMarked"> 只看有標記的</label>
     <button id="export">複製標記給 Claude</button>
     <button id="clearAll" class="ghost">清除全部標記</button>
   </div>
 </header>
 <main>
-  <div class="legend">每次都把該腔全部題目隨機排序，誘答用和遊戲一樣的規則抽。
+  <div class="legend">依題號排列，不會重抽：每題列出正解、2 個近誘答，以及遊戲可能抽到的所有遠誘答，每個組合只看一次。看完一題按下面的「這題看完了」，它就會從「還沒看完的」清單消失。
     <b style="background:var(--ok)">正解</b>
-    <b style="background:var(--near)">近誘答</b> 同一段對話、答非所問
-    <b style="background:var(--far)">遠誘答</b> 別的主題的答句（括號是它原本的主題）<br>
+    <b style="background:var(--near)">近誘答</b> 同一段對話、答非所問（遊戲第 4～7 題用）
+    <b style="background:var(--far)">遠誘答</b> 別的主題的答句（遊戲第 1～6 題隨機抽），有答得通的點一下<br>
     <b style="background:var(--bad)">✗ 這不是答案</b> 正解其實不對
     <b style="background:var(--warn)">✓ 這也可以</b> 誘答其實也說得通（變成兩個都對）
     題目下方還有「都不是答案」「題目有問題」和備註。標記會記在這台瀏覽器裡，6 個腔共用；標完按「複製標記給 Claude」貼到對話。</div>
   <div id="list"></div>
+  <div class="empty" id="empty"></div>
 </main>
 <dialog id="dlg">
   <h2>標記內容</h2>
@@ -125,8 +141,29 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const no = L => +(/\/(\d+)\.mp3$/.exec(L.s) || [])[1];   // 句子序號（6 腔共用）
 
 for (const d of Object.keys(QUIZ)) $("dia").add(new Option(d, d));
-const qs = new URLSearchParams(location.search);
-if (qs.get("level")) $("lv").value = qs.get("level");
+
+// ---- 看完進度：{ 題號: 選項簽章 }；題目、正解或近誘答改了，簽章不同就算沒看完。6 腔共用 ----
+const DONE_KEY = "quizCheckDone.v1";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch { done = {}; }
+const saveDone = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch {} };
+const sig = item => [item.q, item.a, ...item.near, ...farOf(item)].map(no).join(",");
+const isDone = item => done[item.id] === sig(item);
+function updateProgress() {
+  const f = $("filter").value, bank = QUIZ[$("dia").value];
+  const n = bank.filter(isDone).length, total = bank.length, anyMarked = bank.some(x => !isEmpty(marks[x.id]));
+  $("progress").textContent = `已看完 ${n} / ${total}`;
+  const none = f === "todo" ? n === total : f === "marked" ? !anyMarked : false;
+  $("empty").style.display = none ? "block" : "none";
+  $("empty").textContent = f === "marked" ? "目前沒有標記。" : "這一頁都看完了！有標記的話按「複製標記給 Claude」。";
+}
+
+// 這題遊戲可能抽到的遠誘答：別主題、可當誘答的答句，同一句只算一次（同 dream1.html），已列在近誘答的不重複列
+function farOf(item) {
+  const bank = QUIZ[$("dia").value], nears = new Set(item.near.map(x => x.h)), m = new Map();
+  for (const x of bank) if (x.decoy && x.topic !== item.topic && x.a.h !== item.a.h && !nears.has(x.a.h) && !m.has(x.a.h)) m.set(x.a.h, { ...x.a, from: x.topic });
+  return [...m.values()].sort((a, b) => no(a) - no(b));
+}
 
 // ---- 標記：{ 題號: { o: { 句子序號: "wrong"|"also" }, none, bad, note, dia, t } } ----
 const KEY = "quizCheckMarks.v2";   // 題庫改版、題號重排時換新的 key，舊標記才不會對到別題（v1：2026-11-26 前的 66 題版）
@@ -145,14 +182,12 @@ function touch(id) {
 }
 function updateCount() { $("markCount").textContent = `已標 ${Object.keys(marks).length} 題`; }
 
-// 同 dream1.html buildRound()，只是不只抽 7 題：全部題目洗牌
+// 依題號排列；選項固定是正解＋2 個近誘答，位置依題號輪替（「先藏答案」時正解不會永遠是 A）
 function build() {
-  const bank = QUIZ[$("dia").value], level = $("lv").value;
-  return shuffle(bank).map(item => {
-    const far = [...new Map(bank.filter(x => x.decoy && x.topic !== item.topic && x.a.h !== item.a.h).map(x => [x.a.h, { ...x.a, kind: "far", from: x.topic }])).values()];   // 同一句答句只算一次（同 dream1.html）
-    const near = item.near.map(x => ({ ...x, kind: "near" }));
-    const wrong = level === "hard" ? near : level === "mid" ? [pick(near, 1)[0], pick(far, 1)[0]] : pick(far, 2);
-    return { item, opts: shuffle([{ ...item.a, kind: "ok" }, ...wrong]) };
+  return QUIZ[$("dia").value].slice().sort((a, b) => a.id - b.id).map(item => {
+    const opts = [{ ...item.a, kind: "ok" }, ...item.near.map(x => ({ ...x, kind: "near" }))];
+    const r = item.id % 3;
+    return { item, opts: [...opts.slice(r), ...opts.slice(0, r)] };
   });
 }
 
@@ -171,10 +206,9 @@ let round = [];
 function render() {
   stop();
   round = build();
-  $("count").textContent = `共 ${round.length} 題`;
   $("list").innerHTML = round.map(({ item, opts }, i) => `
     <section class="q" data-i="${i}" data-id="${item.id}">
-      <div class="q-head"><span class="q-no">第 ${i + 1} 題</span><span class="tag">${esc(item.topic)}</span><span class="tag id">題庫 #${item.id}</span>${item.ctx.length ? '<span class="tag">有前情句</span>' : ""}</div>
+      <div class="q-head"><span class="q-no">#${item.id}</span><span class="tag">${esc(item.topic)}</span>${item.ctx.length ? '<span class="tag">有前情句</span>' : ""}</div>
       ${item.ctx.map(c => lineHTML("前情", c)).join("")}
       ${lineHTML("題目", item.q)}
       <div class="bar"><button class="play">▶ 播前情＋題目</button><input type="range" min="0" max="1000" value="0" step="1"><span class="t">0.0 / –</span></div>
@@ -187,34 +221,42 @@ function render() {
             ${o.kind === "ok" ? `<button class="mk wrong" data-m="wrong">✗ 這不是答案</button>` : `<button class="mk also" data-m="also">✓ 這也可以</button>`}
           </div></div>`).join("")}
       </div>
+      ${(f => `<div class="farbox"><div class="lbl">遠誘答候選 ${f.length} 句 <small>（遊戲會從這裡隨機抽；有答得通的點一下）</small></div>
+        <div class="chips">${f.map(o => `<button class="chip" data-no="${no(o)}" title="原本主題：${esc(o.from)}"><b>${esc(o.h)}</b><small>${esc(o.m)}</small></button>`).join("")}</div></div>`)(farOf(item))}
       <div class="qmarks"><span class="lbl">整題：</span>
         <button class="mk none" data-q="none">都不是答案</button>
         <button class="mk bad" data-q="bad">題目有問題</button>
         <input class="note" placeholder="備註（選填，例如：B 也說得通，因為……）">
+        <button class="mk done" data-done>✔ 這題看完了</button>
         <div class="others"></div>
       </div>
     </section>`).join("");
   seqs = round.map(r => [...r.item.ctx, r.item.q].map(l => l.s));
   document.querySelectorAll(".q").forEach(paintQ);
+  updateProgress();
 }
 
 // 依標記更新一題的樣子
 function paintQ(box) {
   const id = box.dataset.id, m = marks[id] || { o: {} };
   box.classList.toggle("marked", !isEmpty(marks[id]));
+  const item = QUIZ[$("dia").value].find(x => x.id === +id), d = isDone(item), db = box.querySelector(".mk.done");
+  box.classList.toggle("done", d); db.classList.toggle("on", d);
+  db.textContent = d ? "✔ 已看完（再按取消）" : "✔ 這題看完了";
   const shown = new Set();
   box.querySelectorAll(".opt").forEach(op => {
     const v = (m.o || {})[op.dataset.no]; shown.add(op.dataset.no);
     op.classList.toggle("m-wrong", v === "wrong"); op.classList.toggle("m-also", v === "also");
     op.querySelector(".mk").classList.toggle("on", !!v);
   });
+  box.querySelectorAll(".chip").forEach(c => { c.classList.toggle("on", (m.o || {})[c.dataset.no] === "also"); shown.add(c.dataset.no); });
   box.querySelector(".mk.none").classList.toggle("on", !!m.none);
   box.querySelector(".mk.bad").classList.toggle("on", !!m.bad);
   const note = box.querySelector(".note"); if (document.activeElement !== note) note.value = m.note || "";
   // 標過、但這次沒抽到的誘答：列出來，免得以為標記不見了
   const idx = lineIndex($("dia").value);
   const rest = Object.entries(m.o || {}).filter(([n, v]) => v === "also" && !shown.has(n));
-  box.querySelector(".others").innerHTML = rest.length ? "之前標過「這也可以」（這次沒抽到）：" + rest.map(([n]) => {
+  box.querySelector(".others").innerHTML = rest.length ? "之前標過「這也可以」、現在已經不在這題選項裡的句子：" + rest.map(([n]) => {
     const r = idx.get(+n); return r ? `「${esc(r.L.h)}」` : `#${n}`;
   }).join("、") + ` <button class="mk" data-clear-others>清掉</button>` : "";
 }
@@ -258,10 +300,17 @@ $("export").onclick = async () => {
 $("dlgCopy").onclick = async () => { $("dlgMsg").textContent = (await copy($("dlgText").value)) ? "已複製。" : "請全選下面的文字自己複製。"; };
 $("dlgClose").onclick = () => $("dlg").close();
 $("clearAll").onclick = () => {
-  if (!Object.keys(marks).length || !confirm("確定清除全部標記？（建議先按「複製標記給 Claude」留一份）")) return;
+  if (!Object.keys(marks).length || !confirm("確定清除全部標記？（建議先按「複製標記給 Claude」留一份；看完的進度不會清掉）")) return;
   marks = {}; save(); updateCount(); document.querySelectorAll(".q").forEach(paintQ);
 };
-$("onlyMarked").onchange = () => document.body.classList.toggle("onlyMarked", $("onlyMarked").checked);
+function applyFilter() {
+  const f = $("filter").value;
+  document.body.classList.toggle("f-todo", f === "todo"); document.body.classList.toggle("f-marked", f === "marked");
+  try { localStorage.setItem("quizCheckFilter", f); } catch {}
+  updateProgress();
+}
+try { const f = localStorage.getItem("quizCheckFilter"); if (f) $("filter").value = f; } catch {}
+$("filter").onchange = applyFilter;
 
 // ---- 播放：全頁一個 Audio（同遊戲）----
 const au = new Audio(), GAP = .45;
@@ -312,7 +361,17 @@ $("list").addEventListener("click", e => {
   const box = b.closest(".q");
   if (b.classList.contains("spk")) return playOne(b);
   if (b.classList.contains("play")) return playSeq(+box.dataset.i);
+  if (b.classList.contains("chip")) {   // 遠誘答候選：也答得通（再按取消）
+    const m = markOf(box.dataset.id, true), n = b.dataset.no;
+    if (m.o[n]) delete m.o[n]; else m.o[n] = "also";
+    touch(box.dataset.id); paintQ(box); return;
+  }
   const id = box.dataset.id;
+  if (b.hasAttribute("data-done")) {   // 看完／取消
+    const item = QUIZ[$("dia").value].find(x => x.id === +id);
+    if (isDone(item)) delete done[id]; else { done[id] = sig(item); stop(); }
+    saveDone(); paintQ(box); updateProgress(); return;
+  }
   if (b.dataset.m) {            // 選項：✗ 這不是答案／✓ 這也可以
     const m = markOf(id, true), n = b.closest(".opt").dataset.no;
     if (m.o[n]) delete m.o[n]; else m.o[n] = b.dataset.m;
@@ -336,9 +395,10 @@ $("list").addEventListener("change", async e => {   // 拖進度條：從那個�
   const at = e.target.value / 1000 * total({ segs });
   stop(); playSeq(i, Math.max(at, 0.001));
 });
-$("dia").onchange = $("lv").onchange = $("again").onclick = render;
+$("dia").onchange = render;
 $("hide").onchange = () => document.body.classList.toggle("hideAns", $("hide").checked);
 updateCount();
+applyFilter();
 render();
 </script>
 </body>
