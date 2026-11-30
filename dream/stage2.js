@@ -5,8 +5,8 @@
 (function () {
   const S2 = window.S2 = { words: [], wi: 0, si: 0, seals: [], miss: 0, step: 0, busy: false, active: false, practice: null };
   const TOTAL = 30, PLAN = [2, 3, 4], MAXSTEP = 3;
-  const bg = new Image(), zImg = new Image(), bossImg = new Image();
-  bg.src = "dream/bg2_night.png"; zImg.src = "dream/zombie.png"; bossImg.src = "dream/boss.png";   // 殭屍王只在第三波出場
+  const zImg = new Image(), bossImg = new Image();
+  zImg.src = "dream/zombie.png"; bossImg.src = "dream/boss.png";   // 殭屍王只在第三波出場
   const LV = () => st.level;
 
   // ---------- 抽詞：依字數由短到長，各一個 ----------
@@ -31,7 +31,7 @@
   };
 
   // ---------- 場景繪製：夜晚校園、後方的殭屍王、前方要封印的殭屍 ----------
-  const cv = () => $("s2Scene"), ctx = () => cv().getContext("2d");
+  const cv = () => $("s2Scene");
   const WALK_SEC = 15;                               // 每隻殭屍（含殭屍王）走到面前都是 15 秒，不分字數、不分難度（只在作答時走）
   let zState = { x: 160, near: 168, dist: 0, alpha: 1, scale: 1, gone: false, rise: 1 };
   // 殭屍王出場特效：dark＝熄燈程度、rift＝地上的紫色裂縫張開程度、motes＝往上飄的紫色光點
@@ -62,13 +62,12 @@
     for (const m of ent.motes) { m.y -= m.v / 60; c.fillStyle = `rgba(217,184,255,${m.life.toFixed(2)})`; c.fillRect(Math.round(m.x) * S, Math.round(m.y) * S, S, S); }
   }
   function draw(t) {
-    if ($("stage2").hidden || !bg.complete || !bg.naturalWidth) return;
+    if ($("stage2").hidden) return;
     const dpr = window.devicePixelRatio || 1;
     const portrait = matchMedia("(orientation: portrait), (max-width: 899px)").matches;
     const S = Math.max(1, portrait ? Math.floor((innerWidth - 24) * dpr / 320) : Math.floor(Math.min(innerWidth * dpr / 320, innerHeight * dpr / 180)));
-    fitCanvas(cv(), 320 * S, 180 * S, dpr);
-    const c = ctx(); c.imageSmoothingEnabled = false;
-    c.drawImage(bg, 0, 0, 320 * S, 180 * S);
+    const canvas = cv();
+    fitCanvas(canvas, 320 * S, 180 * S, dpr);
     // 目前的殭屍（第三波換成殭屍王）：由遠到近。dist 0＝遠處（小、靠後），1＝走到前面（停住等你，不扣分）
     const isBossWave = S2.wi === 2 && S2.active;
     const img = isBossWave ? bossImg : zImg;
@@ -78,34 +77,61 @@
       if (zState.dist >= 1 && S2.words[S2.wi]) caught();          // 走到面前還沒封印完：這隻沒分數
     }
     $("s2Stage").classList.toggle("danger", S2.active && !S2.busy && $("story").hidden && !zState.caught && !zState.gone && zState.dist > .75);
-    if (ent.dark > 0) { c.fillStyle = `rgba(18,8,40,${ent.dark.toFixed(3)})`; c.fillRect(0, 0, 320 * S, 180 * S); }
-    if (img.complete && !zState.gone && S2.active) {
+    const c = canvas.getContext("2d");
+    const canPaint = c && !c.isContextLost?.();
+    canvas.style.visibility = canPaint ? "" : "hidden";
+    if (canPaint) {
+      c.imageSmoothingEnabled = false;
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      if (ent.dark > 0) {
+        c.fillStyle = `rgba(18,8,40,${ent.dark.toFixed(3)})`;
+        c.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    const fallback = $("s2EnemyFallback");
+    const activeEnemy = S2.active && !zState.gone;
+    const spriteReady = img.complete && img.naturalWidth > 0;
+    fallback.hidden = canPaint || !activeEnemy || !spriteReady;
+    if (activeEnemy) {
       const d = zState.dist, hop = S2.busy ? 0 : Math.abs(Math.sin(t / 260)) * (2 + 2 * d);
       const foot = 118 + (zState.near - 118) * d;      // 腳的位置：遠處 118 → 前面 near
       const sc = (.42 + .58 * d) * zState.scale;       // 遠小近大
-      const w = img.width, h = img.height;
-      if (ent.rift > 0) drawRift(c, S, t, zState.x, foot, sc);
-      c.save();
-      if (zState.rise < 1) { c.beginPath(); c.rect(0, 0, 320 * S, Math.round(foot * S)); c.clip(); }   // 從裂縫裡升上來：地面以下不畫
-      c.globalAlpha = zState.alpha * (.75 + .25 * d);
+      const w = img.naturalWidth, h = img.naturalHeight || (isBossWave ? 153 : 98);
       // 被金光打到：左右抖＋一下閃白（0.45 秒）
       const hp = (t - (zState.hitT || -1e9)) / 450, hit = hp >= 0 && hp < 1;
       const hx = hit ? Math.sin(hp * Math.PI * 9) * 3.5 * (1 - hp) : 0;
       zState.hx = hx;
-      c.translate(Math.round((zState.x + hx) * S), Math.round((foot - hop + (1 - zState.rise) * h * sc) * S));
-      c.scale(sc, sc);
-      if (hit && hp < .3) c.filter = "brightness(2.2) saturate(.4)";
-      c.drawImage(img, Math.round(-w / 2 * S), -h * S, w * S, h * S);
-      c.filter = "none";
-      c.restore();
+      const x = Math.round((zState.x + hx) * S), y = Math.round((foot - hop + (1 - zState.rise) * h * sc) * S);
+      const opacity = zState.alpha * (.75 + .25 * d);
+      const flash = hit && hp < .3 ? "brightness(2.2) saturate(.4)" : "none";
+      if (canPaint && ent.rift > 0) drawRift(c, S, t, zState.x, foot, sc);
+      if (canPaint && spriteReady) {
+        c.save();
+        if (zState.rise < 1) { c.beginPath(); c.rect(0, 0, canvas.width, Math.round(foot * S)); c.clip(); }
+        c.globalAlpha = opacity;
+        c.translate(x, y);
+        c.scale(sc, sc);
+        c.filter = flash;
+        c.drawImage(img, Math.round(-w / 2 * S), -h * S, w * S, h * S);
+        c.restore();
+      } else if (!fallback.hidden) {
+        if (fallback.src !== img.src) fallback.src = img.src;
+        fallback.style.left = x / dpr + "px";
+        fallback.style.top = y / dpr + "px";
+        fallback.style.width = w * sc * S / dpr + "px";
+        fallback.style.opacity = opacity;
+        fallback.style.filter = flash;
+        fallback.style.clipPath = zState.rise < 1 ? `inset(0 0 ${(1 - zState.rise) * 100}% 0)` : "";
+      }
       // 符紙貼在額頭：位置換成畫面座標，交給 HTML 畫（字比較清楚）
-      const r = cv().getBoundingClientRect(), k = r.width / 320;
+      const r = canvas.getBoundingClientRect(), k = r.width / 320;
       const tali = $("s2Tali");
       tali.style.left = (r.left + (zState.x + (zState.hx || 0)) * k) + "px";
       tali.style.top = (r.top + (foot - hop + (1 - zState.rise) * h * sc - h * (isBossWave ? .7 : .78) * sc) * k) + "px";
       tali.style.opacity = zState.rise < 1 ? 0 : zState.alpha;
       tali.style.setProperty("--k", Math.max(.45, Math.min(1.6, k / 4 * (.55 + .45 * d))));
     }
+    if (!canPaint) return;
     // 夢境星點
     for (let n = 0; n < 18; n++) {
       const a = .5 + .5 * Math.sin(t / 600 + n * 1.3);
@@ -113,7 +139,7 @@
       c.fillRect(((n * 53 + 7) % 320) * S, ((n * 29 + 3) % 70) * S, S, S);
     }
   }
-  function loop(t) { draw(t); requestAnimationFrame(loop); }
+  function loop(t) { requestAnimationFrame(loop); draw(t); }
   requestAnimationFrame(loop);
 
   // ---------- 畫面上的詞卡、符紙、HUD ----------
