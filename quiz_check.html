@@ -45,6 +45,9 @@
   .chip.on { background: var(--badbg); border-color: var(--bad); }
   .chip.on b, .chip.on small { text-decoration: line-through; text-decoration-color: var(--bad); }
   .chip.on b::before { content: "✗ 不適用 "; color: var(--bad); text-decoration: none; display: inline-block; }
+  .chip.alt { background: var(--okbg); border-color: var(--ok); }
+  .chip.alt b::before { content: "✓ 也可當答案 "; color: var(--ok); }
+  .opt.alt-ans { background: var(--okbg); }
   .empty { text-align: center; color: var(--sub); padding: 40px 0; display: none; }
   .q-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 8px; }
   .q-no { font-weight: 800; font-size: 18px; color: var(--acc); }
@@ -119,7 +122,7 @@
   <div class="legend">依題號排列，不會重抽：每題列出正解、2 個近誘答，以及遊戲可能抽到的所有遠誘答，每個組合只看一次。看完一題按下面的「這題看完了」，它就會從「還沒看完的」清單消失。
     <b style="background:var(--ok)">正解</b>
     <b style="background:var(--near)">近誘答</b> 同一段對話、答非所問（遊戲第 4～7 題用）
-    <b style="background:var(--far)">遠誘答</b> 別的主題的答句（遊戲第 1～6 題隨機抽）。不適合這題的（例如也答得通、太明顯、句子怪）點一下，變紅就代表這題不要抽到它<br>
+    <b style="background:var(--far)">遠誘答</b> 別的主題的答句（遊戲第 1～6 題隨機抽）。點一下 <b style="background:var(--bad)">✗ 不適用</b>（太明顯、句子怪，這題不要抽到它）；再點一下 <b style="background:var(--ok)">✓ 也可當答案</b>（這句也答得通，遊戲會輪流拿它當正解）；再點取消<br>
     <b style="background:var(--bad)">✗ 這不是答案</b> 正解其實不對
     <b style="background:var(--warn)">✓ 這也可以</b> 誘答其實也說得通（變成兩個都對）
     題目下方還有「都不是答案」「題目有問題」和備註。標記會記在這台瀏覽器裡，6 個腔共用；標完按「複製標記給 Claude」貼到對話。</div>
@@ -132,7 +135,7 @@
   <textarea id="dlgText" readonly></textarea>
   <div class="acts"><button id="dlgCopy" class="pri">再複製一次</button><button id="dlgClose">關閉</button></div>
 </dialog>
-<script src="data.js?v=20261130b"></script>
+<script src="data.js?v=20261130c"></script>
 <script>
 const $ = id => document.getElementById(id);
 const AUDIO = "";
@@ -162,7 +165,8 @@ function updateProgress() {
 // 這題遊戲可能抽到的遠誘答：別主題、可當誘答的答句，同一句只算一次（同 dream1.html），已列在近誘答的不重複列
 function farOf(item, keepExcluded) {
   const bank = QUIZ[$("dia").value], nears = new Set(item.near.map(x => x.h)), m = new Map();
-  for (const x of bank) if (x.decoy && x.topic !== item.topic && x.a.h !== item.a.h && !nears.has(x.a.h) && (keepExcluded || !(item.xfar || []).includes(x.a.h)) && !m.has(x.a.h)) m.set(x.a.h, { ...x.a, from: x.topic });
+  const alts = new Set((item.alt || []).map(x => x.h));
+  for (const x of bank) if (x.decoy && x.topic !== item.topic && x.a.h !== item.a.h && (keepExcluded || !alts.has(x.a.h)) && !nears.has(x.a.h) && (keepExcluded || !(item.xfar || []).includes(x.a.h)) && !m.has(x.a.h)) m.set(x.a.h, { ...x.a, from: x.topic });
   return [...m.values()].sort((a, b) => no(a) - no(b));
 }
 
@@ -212,6 +216,7 @@ function render() {
       <div class="q-head"><span class="q-no">#${item.id}</span><span class="tag">${esc(item.topic)}</span>${item.ctx.length ? '<span class="tag">有前情句</span>' : ""}</div>
       ${item.ctx.map(c => lineHTML("前情", c)).join("")}
       ${lineHTML("題目", item.q)}
+      ${(item.alt || []).length ? `<div class="zh" style="margin:2px 0 6px 102px;color:var(--ok)">也可當答案（遊戲會輪流當正解）：${item.alt.map(x => esc(x.h)).join("、")}</div>` : ""}
       <div class="bar"><button class="play">▶ 播前情＋題目</button><input type="range" min="0" max="1000" value="0" step="1"><span class="t">0.0 / –</span></div>
       <div class="opts">${opts.map((o, j) => `
         <div class="opt ${o.kind === "ok" ? "right" : ""}" data-no="${no(o)}" data-kind="${o.kind}"><span class="k">${"ABC"[j]}</span>
@@ -222,7 +227,7 @@ function render() {
             ${o.kind === "ok" ? `<button class="mk wrong" data-m="wrong">✗ 這不是答案</button>` : `<button class="mk also" data-m="also">✓ 這也可以</button>`}
           </div></div>`).join("")}
       </div>
-      ${(f => `<div class="farbox"><div class="lbl">遠誘答候選 ${f.length} 句 <small>（遊戲會從這裡隨機抽；不適合這題的點一下，再點取消）</small></div>
+      ${(f => `<div class="farbox"><div class="lbl">遠誘答候選 ${f.length} 句 <small>（點一下＝不適用，點兩下＝也可當答案，點三下取消）</small></div>
         <div class="chips">${f.map(o => `<button class="chip" data-no="${no(o)}" title="原本主題：${esc(o.from)}"><b>${esc(o.h)}</b><small>${esc(o.m)}</small></button>`).join("")}</div></div>`)(farOf(item))}
       <div class="qmarks"><span class="lbl">整題：</span>
         <button class="mk none" data-q="none">都不是答案</button>
@@ -250,7 +255,7 @@ function paintQ(box) {
     op.classList.toggle("m-wrong", v === "wrong"); op.classList.toggle("m-also", v === "also");
     op.querySelector(".mk").classList.toggle("on", !!v);
   });
-  box.querySelectorAll(".chip").forEach(c => { c.classList.toggle("on", !!(m.o || {})[c.dataset.no]); shown.add(c.dataset.no); });
+  box.querySelectorAll(".chip").forEach(c => { const v = (m.o || {})[c.dataset.no]; c.classList.toggle("on", v === "unfit"); c.classList.toggle("alt", v === "also"); shown.add(c.dataset.no); });
   box.querySelector(".mk.none").classList.toggle("on", !!m.none);
   box.querySelector(".mk.bad").classList.toggle("on", !!m.bad);
   const note = box.querySelector(".note"); if (document.activeElement !== note) note.value = m.note || "";
@@ -279,8 +284,8 @@ function exportText() {
       const r = idx.get(+n), txt = r ? `${r.L.h}／${r.L.m}` : "";
       const far = kindOf(+n).startsWith("遠誘答");
       out.push(v === "wrong" ? `  ✗ 正解不對[句${n}]：${txt}`
-        : far ? `  ✗ 遠誘答不適用這題[句${n}]（${kindOf(+n)}）：${txt}`
-        : `  ✓ 誘答也可以[句${n}]（${kindOf(+n)}）：${txt}`);
+        : v === "unfit" ? `  ✗ 遠誘答不適用這題[句${n}]（${kindOf(+n)}）：${txt}`
+        : `  ✓ 也可當答案[句${n}]（${kindOf(+n)}）：${txt}`);
     }
     if (m.none) out.push("  ・都不是答案");
     if (m.bad) out.push("  ・題目有問題");
@@ -365,9 +370,9 @@ $("list").addEventListener("click", e => {
   const box = b.closest(".q");
   if (b.classList.contains("spk")) return playOne(b);
   if (b.classList.contains("play")) return playSeq(+box.dataset.i);
-  if (b.classList.contains("chip")) {   // 遠誘答候選：不適用這題（再按取消）
+  if (b.classList.contains("chip")) {   // 遠誘答候選：一般 → ✗ 不適用 → ✓ 也可當答案 → 一般
     const m = markOf(box.dataset.id, true), n = b.dataset.no;
-    if (m.o[n]) delete m.o[n]; else m.o[n] = "unfit";
+    if (!m.o[n]) m.o[n] = "unfit"; else if (m.o[n] === "unfit") m.o[n] = "also"; else delete m.o[n];
     touch(box.dataset.id); paintQ(box); return;
   }
   const id = box.dataset.id;

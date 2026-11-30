@@ -715,7 +715,7 @@
 </main>
 <div id="dgSrc"></div><div id="dgSrc2"></div>
 
-<script src="data.js?v=20261130b"></script>
+<script src="data.js?v=20261130c"></script>
 <script src="dream/vector-avatar.js?v=5"></script>
 <script src="dream/sfx.js?v=20261125c"></script>
 <script src="dream/bgm.js?v=3"></script>
@@ -829,13 +829,16 @@ function buildRound() {
   }
   if (!pickScene(0)) return [];
   return shuffle(selected).map((item, i) => {
-    const far = [...new Map(bank.filter(x => x.decoy && x.topic !== item.topic && x.a.h !== item.a.h && !(item.xfar || []).includes(x.a.h)).map(x => [x.a.h, x.a])).values()];   // 同一句答句只算一次；xfar＝檢查後判定不適用這題的遠誘答
+    // 正解：原本的答句＋「也可當答案」（alt）隨機挑 1 句；其他選項一律避開這些句子，3 個選項裡只會有 1 個對的
+    const answers = [item.a, ...(item.alt || [])], ok = new Set(answers.map(x => x.h));
+    const far = [...new Map(bank.filter(x => x.decoy && x.topic !== item.topic && !ok.has(x.a.h) && !(item.xfar || []).includes(x.a.h)).map(x => [x.a.h, x.a])).values()];   // 同一句答句只算一次；xfar＝檢查後判定不適用這題的遠誘答
     const level = st.level || ROUND_LEVELS[i] || "hard";
-    const near = level === "hard" ? item.near.slice() : level === "mid" ? pick(item.near, 1) : [];
+    const nearPool = item.near.filter(n => !ok.has(n.h));
+    const near = pick(nearPool, level === "hard" ? 2 : level === "mid" ? 1 : 0);   // 近誘答被標成也可當答案時，不足的用遠誘答補
     // 有些近誘答剛好也是別題的答句：別主題的選項要避開已經選的近誘答，免得出現兩個一樣的選項
     const rest = far.filter(x => !near.some(n => n.h === x.h));
     const wrong = [...near, ...pick(rest, 2 - near.length)];
-    return { item, level, opts: shuffle([{ ...item.a, right: true }, ...wrong.map(w => ({ ...w, right: false }))]) };
+    return { item, level, opts: shuffle([{ ...pick(answers, 1)[0], right: true }, ...wrong.map(w => ({ ...w, right: false }))]) };
   });
 }
 

@@ -70,6 +70,11 @@ TOPICS = [
 FAR_EXCLUDE = {
 }
 
+# 每題「也可當答案」的句子（以問句序號為鍵，值是答句序號）：檢查頁標「✓ 也可當答案」／「✓ 這也可以」的句子填在這裡。
+# 遊戲會從「原本答句＋這些句子」隨機挑 1 句當正解，其他選項一律避開它們，所以 3 個選項裡只會有 1 個對的
+ALT_ANSWERS = {
+}
+
 # 萬用回答：放在別題也可能說得通，不拿來當誘答
 GENERIC = {2, 7, 15, 31, 36, 54, 61, 82, 91, 93, 117, 122, 166, 195, 196}
 
@@ -99,7 +104,7 @@ def main():
                         "答句序號", "答句客語", "答句華語", "答句拼音", "答句MP3", "可當誘答",
                         "近誘答1序號", "近誘答1客語", "近誘答1華語", "近誘答1拼音", "近誘答1MP3",
                         "近誘答2序號", "近誘答2客語", "近誘答2華語", "近誘答2拼音", "近誘答2MP3",
-                        "排除遠誘答序號"])
+                        "排除遠誘答序號", "也可當答案序號"])
             for i, (q, a) in enumerate(PAIRS, 1):
                 if q in DROP:
                     continue
@@ -111,7 +116,8 @@ def main():
                 w.writerow([i, topic_of(q), q, Q["客語"], Q["華語"], Q["拼音"], Q["MP3網址"],
                             a, A["客語"], A["華語"], A["拼音"], A["MP3網址"],
                             "否" if a in GENERIC else "是"] + near
-                           + ["、".join(str(n) for n in sorted(FAR_EXCLUDE.get(q, ())))])
+                           + ["、".join(str(n) for n in sorted(FAR_EXCLUDE.get(q, ()))),
+                              "、".join(str(n) for n in sorted(ALT_ANSWERS.get(q, ())))])
 
     # 組合數統計（只算有出的題目）
     PAIRS = [(q, a) for q, a in ALL_PAIRS if q not in DROP]
@@ -137,6 +143,9 @@ def main():
         # 會先播的前情句不能再當選項
         assert not set(NEAR[q]) & set(CONTEXT.get(q, [])), ("前情句當成誘答", q)
     assert set(FAR_EXCLUDE) <= {q for q, _ in ALL_PAIRS}, "FAR_EXCLUDE 的鍵要是問句序號"
+    assert set(ALT_ANSWERS) <= {q for q, _ in ALL_PAIRS}, "ALT_ANSWERS 的鍵要是問句序號"
+    for q, a in ALL_PAIRS:
+        assert a not in ALT_ANSWERS.get(q, ()) and q not in ALT_ANSWERS.get(q, ()), ("也可當答案不能是正解或題目本身", q)
     mid = sum(2 * p for p in per_q)
     print("\n中級（1 近 + 1 遠）不同題目:", mid, "；含選項順序:", mid * 6)
     print("進階（2 近）不同題目:", n, "；含選項順序:", n * 6)
