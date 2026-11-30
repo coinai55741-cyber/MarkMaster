@@ -66,6 +66,10 @@ TOPICS = [
     (197, 204, "服務學習"), (205, 212, "夏令營"),
 ]
 
+# 每題不要抽到的遠誘答（以問句序號為鍵，值是答句序號）：檢查頁點了「✗ 不適用」的句子填在這裡
+FAR_EXCLUDE = {
+}
+
 # 萬用回答：放在別題也可能說得通，不拿來當誘答
 GENERIC = {2, 7, 15, 31, 36, 54, 61, 82, 91, 93, 117, 122, 166, 195, 196}
 
@@ -94,7 +98,8 @@ def main():
             w.writerow(["題號", "主題", "問句序號", "問句客語", "問句華語", "問句拼音", "問句MP3",
                         "答句序號", "答句客語", "答句華語", "答句拼音", "答句MP3", "可當誘答",
                         "近誘答1序號", "近誘答1客語", "近誘答1華語", "近誘答1拼音", "近誘答1MP3",
-                        "近誘答2序號", "近誘答2客語", "近誘答2華語", "近誘答2拼音", "近誘答2MP3"])
+                        "近誘答2序號", "近誘答2客語", "近誘答2華語", "近誘答2拼音", "近誘答2MP3",
+                        "排除遠誘答序號"])
             for i, (q, a) in enumerate(PAIRS, 1):
                 if q in DROP:
                     continue
@@ -105,7 +110,8 @@ def main():
                     near += [d, D["客語"], D["華語"], D["拼音"], D["MP3網址"]]
                 w.writerow([i, topic_of(q), q, Q["客語"], Q["華語"], Q["拼音"], Q["MP3網址"],
                             a, A["客語"], A["華語"], A["拼音"], A["MP3網址"],
-                            "否" if a in GENERIC else "是"] + near)
+                            "否" if a in GENERIC else "是"] + near
+                           + ["、".join(str(n) for n in sorted(FAR_EXCLUDE.get(q, ())))])
 
     # 組合數統計（只算有出的題目）
     PAIRS = [(q, a) for q, a in ALL_PAIRS if q not in DROP]
@@ -130,6 +136,7 @@ def main():
         assert a not in NEAR[q] and q not in NEAR[q] and len(set(NEAR[q])) == 2, q
         # 會先播的前情句不能再當選項
         assert not set(NEAR[q]) & set(CONTEXT.get(q, [])), ("前情句當成誘答", q)
+    assert set(FAR_EXCLUDE) <= {q for q, _ in ALL_PAIRS}, "FAR_EXCLUDE 的鍵要是問句序號"
     mid = sum(2 * p for p in per_q)
     print("\n中級（1 近 + 1 遠）不同題目:", mid, "；含選項順序:", mid * 6)
     print("進階（2 近）不同題目:", n, "；含選項順序:", n * 6)

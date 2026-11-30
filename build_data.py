@@ -44,6 +44,7 @@ for d in DIALECTS:
             "q": line(r, "問句"), "a": line(r, "答句"),
             "decoy": r["可當誘答"] == "是",
             "near": [line(r, "近誘答1"), line(r, "近誘答2")],
+            "xfar": [dlg[int(n)]["客語"] for n in (r.get("排除遠誘答序號") or "").split("、") if n],
         } for r in csv.DictReader(f)]
 
 (HERE / "data.js").write_text(
