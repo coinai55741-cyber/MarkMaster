@@ -1,5 +1,5 @@
-"""成績頁的通關圖（5 個星等）：把 Codex 生的圖（紫紅底，dream/gen/ui_tier<N>_01.png）去背，
-疊到第二關的夜晚校園背景（dream/bg2_night.png）上，存成 1024×1024 正方形 PNG：ui/result_tier<N>.png。
+"""成績頁的通關圖（5 個星等）：讀取 dream/gen/ui_tier<N>_01.png，使用原透明度或去除紫紅底，
+疊到第二關的夜晚校園背景（dream/bg2_night.png）上，在 1024×1024 合成後縮成 680×680（成績頁最大只顯示 340px，2 倍螢幕剛好），存成 WebP：ui/result_tier<N>.webp。
 用法：python make_tier_art.py
 """
 from pathlib import Path
@@ -9,6 +9,7 @@ from PIL import Image, ImageEnhance
 HERE = Path(__file__).resolve().parent
 GEN, OUT = HERE / "dream" / "gen", HERE / "ui"
 SIZE = 1024
+OUT_SIZE = 680
 
 
 def background():
@@ -20,8 +21,12 @@ def background():
 
 
 def cutout(path):
-    """紫紅底去背：用「多紫紅」算半透明（光暈、邊緣比較柔），再把混到的紫紅色扣掉。"""
-    a = np.array(Image.open(path).convert("RGB")).astype(float)
+    """保留透明素材；紫紅底素材則依色彩估算透明度。"""
+    with Image.open(path) as source:
+        rgba = source.convert("RGBA")
+    if rgba.getchannel("A").getextrema()[0] < 255:
+        return rgba.resize((SIZE, SIZE), Image.LANCZOS)
+    a = np.array(rgba.convert("RGB")).astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     # 「多像亮紫紅底」：紫紅程度 × 亮度。純紫紅約 255；殭屍王的暗紫袍雖然偏紫但不亮（約 30），不會被去掉；
     # 光暈混到紫紅底的地方很亮，會變半透明
@@ -43,8 +48,8 @@ def main():
             print("missing", src.name); continue
         im = bg.convert("RGBA")
         im.alpha_composite(cutout(src))
-        im.convert("RGB").save(OUT / f"result_tier{n}.png", optimize=True)
-        print("ok", f"result_tier{n}.png")
+        im.convert("RGB").resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS).save(OUT / f"result_tier{n}.webp", "WEBP", quality=82, method=6)
+        print("ok", f"result_tier{n}.webp")
 
 
 if __name__ == "__main__":

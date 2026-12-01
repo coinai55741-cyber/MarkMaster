@@ -3,7 +3,7 @@
 // 曲目：
 //   lobby  ：前導故事、說明頁、醒來、成績頁——午後教室，慢、暖、有點想睡（D 大調五聲音階，lo-fi 搖擺）
 //   stage1 ：第一關夢境——神秘、飄，旋律很少，讓出空間給客語語音（A 小調五聲音階，鈴聲琶音＋長音）
-//   stage2 ：第二關殭屍——魔王魂「bravery heart 8bit版」（8bit25）ループ版 dream/bgm/maou_loop_bgm_8bit25.mp3
+//   stage2 ：第二關殭屍——魔王魂「bravery heart 8bit版」（8bit25）ループ版 dream/bgm/maou_loop_bgm_8bit25_96k.mp3
 //   boss   ：殭屍王出場後——同一首加快 10%
 // 用法：BGM.play("lobby")（同一首不會重來；換曲會交叉淡入淡出）、BGM.stop(秒)、BGM.setMuted(bool)（記在 localStorage）
 // 客語語音（任何 <audio>／new Audio() 播放）時自動把音樂壓小，播完再回來。
@@ -37,7 +37,7 @@
     },
   };
   // 音檔曲：file＝路徑，gain＝和合成曲對齊音量用（音檔本身很大聲），rate＝播放速度（也會變高音）
-  TRACKS.stage2 = { file: "dream/bgm/maou_loop_bgm_8bit25.mp3", gain: 0.5, rate: 1 };
+  TRACKS.stage2 = { file: "dream/bgm/maou_loop_bgm_8bit25_96k.mp3", gain: 0.5, rate: 1 };
   TRACKS.boss = Object.assign({}, TRACKS.stage2, { rate: 1.1 });
 
   // ---------- 解析 ----------
@@ -70,7 +70,6 @@
     delayIn.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(bus);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-    for (const T of Object.values(TRACKS)) if (T.file) load(T).catch(() => {});   // 先下載，進第二關時就不用等
     return ac;
   }
   // 音檔：下載、解碼一次；找出頭尾的靜音（mp3 編碼會補空白），重複播放時跳過，接縫才不會頓一下
@@ -244,6 +243,8 @@
   document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (want) ac.resume(); });
 
   window.BGM = {
+    // 先下載音檔（第二關音樂約 1 MB）：第一關開始時呼叫，進第二關就不用等；首頁不下載，開頁比較快
+    preload() { if (!ctx()) return; for (const T of Object.values(TRACKS)) if (T.file) load(T).catch(() => {}); },
     play(name) {
       if (!TRACKS[name]) return;
       want = name;

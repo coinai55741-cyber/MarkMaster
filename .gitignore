@@ -17,6 +17,7 @@
 !/gen_ui_mock.py
 !/make_vn.py
 !/make_tier_art.py
+!/shrink_audio.py
 !/tone.js
 !/data.js
 !/quiz/

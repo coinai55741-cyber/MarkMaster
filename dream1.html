@@ -12,6 +12,8 @@
   /* 說明頁、結算頁背景（320×180 像素圖整數放大；窄螢幕用 cover 裁切） */
   .lobby-screen, .result-screen { background-color: #3a2c24 !important; background-size: cover !important; background-position: center !important;
     background-repeat: no-repeat !important; background-attachment: fixed !important; image-rendering: pixelated; }
+  /* iPhone／iPad 的 Safari 不支援 background-attachment: fixed（會把背景放大到整頁高度、變糊）：只在 iOS 改回一般捲動 */
+  @supports (-webkit-touch-callout: none) { .lobby-screen, .result-screen { background-attachment: scroll !important; } }
   .story-screen { background-image: url("dream/lobby_bg.webp") !important; background-size: cover !important; background-position: center !important; }
   .lobby-screen { background-image: url("dream/lobby_bg.webp") !important; image-rendering: auto; }   /* 說明頁用 Codex 原圖（比轉成 320×180 清楚） */
   .result-screen { background-image: url("dream/result_bg.webp") !important; image-rendering: auto; }   /* 脫離夢境：排行榜用原圖 */
@@ -352,6 +354,14 @@
     .dg-opts { right: 24px; bottom: 108px; } .dg-fb { right: 24px; bottom: calc(108px + var(--opts-h, 300px) + 10px); }
     .dg-next { right: 24px; bottom: 24px; width: 220px; height: 60px; } .dg-opt { min-height: 88px; padding: 10px 14px; }
   }
+  /* 大手機橫放（寬 900 以上、高 600 以下）：維持左右排列，選項和按鈕縮小，三個選項都放得進畫面 */
+  @media (orientation: landscape) and (min-width: 900px) and (max-height: 600px) {
+    .dg-msg { left: 12px; bottom: 12px; min-height: 0; }
+    .dg-opts { right: 12px; bottom: 64px; gap: 6px; width: min(520px, 44vw); } .dg-fb { right: 12px; width: min(520px, 44vw); font-size: 18px; bottom: calc(64px + var(--opts-h, 200px) + 6px); }
+    .dg-opt { min-height: 0; padding: 6px 10px; gap: 10px; } .dg-opt .h { font-size: 17px; line-height: 1.3; }
+    .dg-opt .k { width: 30px; height: 30px; font-size: 16px; }
+    .dg-next { right: 12px; bottom: 10px; width: 180px; height: 46px; font-size: 18px; }
+  }
   /* 直式（平板直向、手機）：場景在上，互動在下，單欄 */
   @media (orientation: portrait), (max-width: 899px) {
     .dg-screen { position: fixed; overflow-y: auto; }
@@ -444,6 +454,21 @@
     .s2-word, .s2-pad { position: static; width: auto; margin: 12px; } .s2-word { transform: none; }
     .s2-pad { padding: 12px; } #s2PadCv { margin: 0 auto; width: 100%; max-width: 320px; box-sizing: border-box; height: 220px; }   /* 跟著卡片寬度，不用視窗寬度算（窄手機不會超出卡片） */
     .s2-cells { min-height: 96px; } .s2-cell .h { font-size: 30px; }
+  }
+  /* 矮的直式手機（iPhone SE 375×667 等）：詞卡縮成一行小卡、畫板矮一點，不用往下捲就看得到殭屍和畫板 */
+  @media (orientation: portrait) and (max-height: 760px) {
+    #stage2 .dg-stage { margin-top: 132px; }
+    .s2-word { position: relative; margin: 22px 12px 8px; padding: 6px 56px 6px 8px; }
+    .s2-word .listen { top: 50%; transform: translateY(-50%); font-size: 0; gap: 0; padding: 7px; }   /* 只留喇叭圖示（按鈕文字仍給螢幕報讀） */
+    .s2-word .listen .ic { width: 20px; height: 20px; }
+    .s2-cells { min-height: 0; margin-top: 0; gap: 6px; }
+    .s2-cell { flex-direction: row; gap: 4px; padding: 3px 6px; border-width: 2px; }
+    .s2-cell.cur { border-width: 3px; }
+    .s2-cell { min-width: 0; } .s2-cell .h { font-size: 22px; } .s2-cell .p, .s2-cell .pct { display: none; }   /* 拼音在符紙和畫板標題上都有 */
+    .s2-cell .stamp { width: 20px; height: 20px; font-size: 11px; right: -6px; top: -7px; border-width: 2px; }
+    .s2-pad { margin: 8px 12px; padding: 8px 12px; }
+    .s2-pad .title { font-size: 16px; margin-bottom: 2px; } .s2-pad .title b { font-size: 20px; } .s2-hint { font-size: 14px; padding: 1px 8px; }
+    #s2PadCv { height: 170px; }
   }
   /* ===== 劇情對話層（轉場、殭屍王台詞、醒來）===== */
   .dg-story { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; padding: 0 24px 40px; background: linear-gradient(transparent 50%, #120c2299); cursor: pointer; }
@@ -673,7 +698,7 @@
       <section class="result-summary-card" tabindex="0">
         <h1>恭喜過關！</h1>
         <p class="result-comment" id="resComment"></p>
-        <div class="result-avatar-placeholder"><img id="resArt" width="1024" height="1024" alt=""></div>   <!-- 通關圖：依星等換 ui/result_tier1～5.png -->
+        <div class="result-avatar-placeholder"><img id="resArt" width="680" height="680" alt=""></div>   <!-- 通關圖：依星等換 ui/result_tier1～5.webp -->
         <div class="result-stars" id="resStars" role="img"></div>
         <div class="result-badge"><span id="resDialect"></span><b id="resTitle"></b></div>
         <div class="result-metrics">
@@ -717,7 +742,7 @@
 
 <!-- 題庫（quiz/<腔>.js）和角色引擎（dream/vector-avatar.js，約 2 MB）都改成之後才載入，前導故事不用等它們 -->
 <script src="dream/sfx.js?v=20261125c"></script>
-<script src="dream/bgm.js?v=3"></script>
+<script src="dream/bgm.js?v=4"></script>
 <script src="fireworks_data.js?v=20261201"></script>
 <script src="tone.js?v=20261201"></script>
 <script>
@@ -729,7 +754,7 @@ const loadScript = src => new Promise((ok, fail) => {
   s.onload = ok; s.onerror = () => { s.remove(); fail(new Error("載入失敗：" + src)); };
   document.head.appendChild(s);
 });
-const QUIZ_V = "20261201b";   // 題庫有改（重跑 build_data.py）就換這個版本號
+const QUIZ_V = "20261201d";   // 題庫有改（重跑 build_data.py）就換這個版本號
 const quizLoads = {};
 function loadQuiz(d) {
   if (window.QUIZ?.[d]) return Promise.resolve();
@@ -814,13 +839,17 @@ const sceneOf = t => Object.keys(SCENES).find(k => SCENES[k].topics.includes(t))
 const ROUND_LEVELS = ["easy", "easy", "easy", "mid", "mid", "mid", "hard"];
 const st = { dialect: DIALECTS[0], level: null, qs: [], i: 0, score: 0, fu: 0, log: [], scene: null, elapsed: 0 };
 // 計時（兩關合計）：只在玩家作答時走；教學、對話、轉場、動畫時暫停。只拿來排名，不扣分。
+// want＝遊戲要它走；切到別的分頁時先停，回來再接著走（want 不變）
 const timer = {
-  base: 0, seg: 0, on: false,
-  reset() { this.base = 0; this.on = false; },
-  resume() { if (!this.on) { this.seg = performance.now(); this.on = true; } },
-  pause() { if (this.on) { this.base += performance.now() - this.seg; this.on = false; } },
+  base: 0, seg: 0, on: false, want: false,
+  reset() { this.base = 0; this.on = false; this.want = false; },
+  resume() { this.want = true; this.run(); },
+  pause() { this.want = false; this.stop(); },
+  run() { if (!this.on && this.want && !document.hidden) { this.seg = performance.now(); this.on = true; } },
+  stop() { if (this.on) { this.base += performance.now() - this.seg; this.on = false; } },
   get() { return this.base + (this.on ? performance.now() - this.seg : 0); },
 };
+document.addEventListener("visibilitychange", () => document.hidden ? timer.stop() : timer.run());
 function buildRound() {
   const bank = QUIZ[st.dialect];
   const byScene = new Map(Object.keys(SCENES).map(scene => [scene, []]));
@@ -1474,6 +1503,7 @@ let starting = false;
 async function start() {
   if (starting) return;
   unlockAudio();                                   // 要在點擊的當下執行，放在任何 await 之前
+  BGM.preload();                                   // 第二關音樂趁第一關下載
   const btn = $("startBtn"), label = btn.textContent;
   if (!window.QUIZ?.[st.dialect]) { starting = true; btn.disabled = true; btn.textContent = "題目載入中…"; }
   try { await loadQuiz(st.dialect); }
@@ -1486,7 +1516,7 @@ async function start() {
   }
   runId++;
   Object.assign(st, { qs, i: 0, score: 0, score2: 0, fu: 0, log: [], scene: null, elapsed: 0, runRank: null });
-  timer.reset(); timer.resume();
+  timer.reset();                                    // 第一題的語音開始播才計時（renderQ）
   $("game").querySelector(".dg-ui").hidden = false;
   $("dgFuN").textContent = "0";
   show("game");
@@ -1528,7 +1558,7 @@ function renderQ() {
   const lines = [...item.ctx, item.q];
   buildQBar(lines);
   $("dgReplay").onclick = () => sayLines(lines, true);
-  later(() => sayLines(lines, true), st.i === 0 ? 400 : 900);
+  later(() => { timer.resume(); sayLines(lines, true); }, st.i === 0 ? 400 : 900);   // 題目語音開始才計時；換場動畫不算
 }
 function dropPaper() {
   const sr = sceneCv.getBoundingClientRect(), fb = $("dgFu").getBoundingClientRect();
@@ -1550,6 +1580,7 @@ function dropPaper() {
 }
 function answer(n) {
   const cur = st.qs[st.i]; if (cur.done) return; cur.done = true;
+  timer.pause();                                   // 選好就停：同學的反應、按「下一夢」前都不計時
   const chosen = cur.opts[n], right = chosen.right;
   if (right) st.score += 10;
   // shown：畫面上那個正確選項（有「也可當答案」的題目，每局出現的正解可能不同），成績頁回顧顯示這一句
@@ -1593,7 +1624,7 @@ function renderResult() {
   const runRank = st.runRank || me?.rank;
   const stars = starOf(runRank, lb?.participantCount, total), tier = RESULT_TIERS[stars];
   $("resComment").textContent = tier.comment;
-  $("resArt").src = `ui/result_tier${stars}.png`; $("resArt").alt = `通關圖：${tier.title}`;
+  $("resArt").src = `ui/result_tier${stars}.webp`; $("resArt").alt = `通關圖：${tier.title}`;
   $("resDialect").textContent = st.dialect; $("resTitle").textContent = tier.title;
   $("resStars").innerHTML = [1, 2, 3, 4, 5].map(n => `<span class="${n <= stars ? "on" : ""}">★</span>`).join("");
   $("resStars").setAttribute("aria-label", `${stars} 星`);
@@ -1681,6 +1712,7 @@ async function finish() {
   if (crack) crack.remove();
   if (run !== runId) return;
   show("stage2");
+  for (let n = 1; n <= 5; n++) new Image().src = `ui/result_tier${n}.webp`;   // 通關圖（每張約 70 KB）趁第二關先載好，成績頁不用等
   await S2.start(ending);
 }
 // 被吸進漩渦：場景（含背景、裂痕）一起旋轉、縮小、變模糊，最後白光接到第二關

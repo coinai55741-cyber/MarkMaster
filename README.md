@@ -53,12 +53,12 @@ python -m http.server 8766
 | `dream/bg2_*.png` | 7 個夢境場景背景（320×180 像素格） |
 | `dream/lobby_bg.webp`、`dream/result_bg.webp` | 說明頁、成績頁背景（原圖） |
 | `dream/zombie.png`、`dream/boss.png` 等 | 第二關殭屍、殭屍王圖 |
-| `ui/` | 按鈕、獎牌、符紙等介面圖；`result_tier1～5.png` 是成績頁依星等顯示的通關圖 |
+| `ui/` | 按鈕、獎牌、符紙等介面圖；`result_tier1～5.webp` 是成績頁依星等顯示的通關圖（680×680） |
 | `tone.js` | 聲調調值、變調、畫線評分 |
 | `data.js` | 第一關題庫，六腔合在一起，給 `quiz_check.html` 用（由 `build_data.py` 產生） |
 | `quiz/<腔>.js` | 遊戲用的第一關題庫，一腔一檔，按「進入夢境」時才載入選定的腔（由 `build_data.py` 產生；題庫有改要同時換 `dream1.html` 的 `QUIZ_V`） |
 | `ui/silence.mp3` | 0.25 秒靜音，按「進入夢境」時播一次，讓 iPhone 之後能自動播題目語音 |
-| `audio/<腔>/` | 第一關語音 MP3（由 `fetch_audio.py` 下載） |
+| `audio/<腔>/` | 第一關語音 MP3（由 `fetch_audio.py` 下載，再用 `shrink_audio.py` 轉成 64 kbps 單聲道） |
 | `fireworks_data.js` | 第二關用的詞與拼音（由 `build_fireworks_data.py` 產生） |
 | `audio_fw/<腔>/` | 第二關詞語音 MP3 |
 | `第一關規格書.md` | 第一關的題庫來源、抽題與誘答規則、播放、計分（70 分） |
@@ -70,11 +70,12 @@ python -m http.server 8766
 | `data/quiz/` | 課室用語原始資料（6 腔 CSV，第一、二關題庫都從這裡來） |
 | `data/情境應答/` | 第一關問答配對腳本 `make_pairs.py` 與產生的題庫 CSV |
 | `build_data.py`、`context_lines.py`、`fetch_audio.py` | 產生第一關題庫、下載語音 |
+| `shrink_audio.py` | 語音 MP3 轉成 64 kbps 單聲道（`audio/`、`audio_fw/`，已轉過的會跳過）；重新下載語音後要再跑一次 |
 | `build_fireworks_data.py` | 產生第二關詞庫 |
 | `gen_ui_mock.py` | 用 Codex 生圖（背景、角色、立繪），原圖存在 `dream/gen/`（不進版本控制） |
 | `snap_bg.py`、`make_dream_bg.py`、`gen_warm_bg.py` | 背景轉成像素格 |
 | `make_vn.py` | 立繪去背、轉像素版。醒來的同學是現實學生：白色襯衫領、門襟小白扣（同主角）；像素的神秘同學是幽靈，保留藍領當特徵。`dream/vn/mate_wave.webp` 是手動改的（`dream/gen/mate_wave_matched.png` 改領子和鈕扣 → `dream/gen/mate_wave_white.png`），`mate_think` 由它當唯一參考生一次（`dream/gen/ui_mate_think3_01.png`），不要接力重算，會累積雜點。沒用到的同學圖在 `MarkMaster/dummy/codex_unused/classmate/` |
-| `make_tier_art.py` | 成績頁通關圖：Codex 原圖（`dream/gen/ui_tier1～5_01.png`）去背，疊到第二關夜晚校園背景，存成 `ui/result_tier1～5.png`（1024×1024） |
+| `make_tier_art.py` | 成績頁通關圖：Codex 原圖（`dream/gen/ui_tier1～5_01.png`）去背，疊到第二關夜晚校園背景，在 1024×1024 合成後縮成 680×680，存成 `ui/result_tier1～5.webp` |
 | `make_ui_assets.py` | 介面圖 |
 
 ## 給接手工程師
