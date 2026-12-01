@@ -34,6 +34,9 @@ python -m http.server 8766
 劇本與成績星等的文字以 Google 文件「午休驅魔記 劇本」為準。
 第一關的題庫、抽題、誘答與計分規則詳見 [第一關規格書.md](第一關規格書.md)；第二關見 [符咒打殭屍企劃書.md](符咒打殭屍企劃書.md)。
 
+## 內部測試
+網址加 `?dev` 才會開放：`?dev&level=easy|mid|hard`（整局同一種難度）、主控台的 `S2.debugWave(n)` 等第二關除錯函式。正式網址沒有 `?dev` 時這些都不會生效。
+
 ## 檔案
 | 路徑 | 內容 |
 | --- | --- |
@@ -52,7 +55,9 @@ python -m http.server 8766
 | `dream/zombie.png`、`dream/boss.png` 等 | 第二關殭屍、殭屍王圖 |
 | `ui/` | 按鈕、獎牌、符紙等介面圖；`result_tier1～5.png` 是成績頁依星等顯示的通關圖 |
 | `tone.js` | 聲調調值、變調、畫線評分 |
-| `data.js` | 第一關題庫（由 `build_data.py` 產生） |
+| `data.js` | 第一關題庫，六腔合在一起，給 `quiz_check.html` 用（由 `build_data.py` 產生） |
+| `quiz/<腔>.js` | 遊戲用的第一關題庫，一腔一檔，按「進入夢境」時才載入選定的腔（由 `build_data.py` 產生；題庫有改要同時換 `dream1.html` 的 `QUIZ_V`） |
+| `ui/silence.mp3` | 0.25 秒靜音，按「進入夢境」時播一次，讓 iPhone 之後能自動播題目語音 |
 | `audio/<腔>/` | 第一關語音 MP3（由 `fetch_audio.py` 下載） |
 | `fireworks_data.js` | 第二關用的詞與拼音（由 `build_fireworks_data.py` 產生） |
 | `audio_fw/<腔>/` | 第二關詞語音 MP3 |

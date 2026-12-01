@@ -51,4 +51,11 @@ for d in DIALECTS:
 (HERE / "data.js").write_text(
     "// 由 build_data.py 產生，請勿手動修改\nwindow.QUIZ = " +
     json.dumps(data, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
+# 遊戲用：每個腔一個檔，按「進入夢境」時才載入選定的腔（data.js 留給題目檢查頁）
+QDIR = HERE / "quiz"
+QDIR.mkdir(exist_ok=True)
+for d, items in data.items():
+    (QDIR / f"{d}.js").write_text(
+        f"// 由 build_data.py 產生，請勿手動修改\n(window.QUIZ = window.QUIZ || {{}})[{json.dumps(d, ensure_ascii=False)}] = " +
+        json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
 print({d: len(v) for d, v in data.items()})

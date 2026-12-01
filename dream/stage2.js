@@ -3,7 +3,10 @@
 // 畫錯方向不扣分、要重畫，殭屍往前跳一步；計時只在作答時走（教學、動畫、對話時暫停），只拿來排名。
 // 依賴：dream1.html 的 $、st、esc、IC、DSFX、timer、story、fitCanvas；tone.js 的 TONE；fireworks_data.js 的 FW_WORDS
 (function () {
-  const S2 = window.S2 = { words: [], wi: 0, si: 0, seals: [], miss: 0, step: 0, busy: false, active: false, practice: null };
+  const S2 = window.S2 = { words: [], wi: 0, si: 0, seals: [], miss: 0, step: 0, busy: false, active: false, practice: null, run: 0 };
+  // 局號：中途離開（S2.abort）就換號，換號前排好的計時、還在等的動畫和對話結束後都不再往下走
+  const later = (fn, ms) => { const r = S2.run; setTimeout(() => { if (r === S2.run) fn(); }, ms); };
+  const alive = r => r === S2.run;
   const TOTAL = 30, PLAN = [2, 3, 4], MAXSTEP = 3;
   const zImg = new Image(), bossImg = new Image();
   zImg.src = "dream/zombie.png"; bossImg.src = "dream/boss.png";   // 殭屍王只在第三波出場
@@ -245,7 +248,7 @@
     // 金光沿筆跡飛向額頭的符（用一道光點簡化）
     flyLight();
     S2.miss = 0; S2.busy = true; timer.pause();
-    setTimeout(() => {
+    later(() => {
       stroke = []; showTarget = null; drawPad();
       const w = S2.words[S2.wi];
       S2.si++;
@@ -280,7 +283,7 @@
         zState.gone = true;
         S2.log.push({ w, seals: w.h.map(() => 0), failed: true });
         S2.wi++; renderProgress();
-        setTimeout(nextWave, 1300);
+        later(nextWave, 1300);
       }
     };
     requestAnimationFrame(anim);
@@ -315,7 +318,7 @@
         S2.log.push({ w, seals: S2.seals.slice() });
         S2.wi++;
         renderProgress();
-        setTimeout(nextWave, 1100);
+        later(nextWave, 1100);
       }
     };
     requestAnimationFrame(anim);
@@ -334,6 +337,7 @@
 
   // ---------- 波次 ----------
   async function nextWave() {
+    const run = S2.run;
     if (S2.wi >= S2.words.length) return S2.onDone && S2.onDone();
     const w = S2.words[S2.wi], boss = S2.wi === 2;
     S2.si = 0; S2.seals = []; S2.miss = 0; S2.step = 0; S2.busy = true;
@@ -344,6 +348,7 @@
     if (boss) await bossEntrance();
     else if (S2.wi === 0) { DSFX.wave(); await story([{ who: "？？？", text: "呼啊……被你吵醒了。去吧，小的們！" }]); }
     else { DSFX.wave(); await new Promise(r => setTimeout(r, 500)); }   // 第 2 波不再停下來講話（刷榜時比較順），只有音效
+    if (!alive(run)) return;
     zState.rate = (1 - zState.dist) / WALK_SEC;   // 不管從哪裡出發，走到面前的秒數都一樣
     DSFX.hop();
     renderWord(); sayWord();
@@ -351,29 +356,37 @@
   }
   // 殭屍王出場：熄燈 → 地上裂開 → 從裂縫升起 → 落地震動 → 名牌橫掃 → 開口
   async function bossEntrance() {
-    const stage = $("s2Stage");
+    const run = S2.run, stage = $("s2Stage");
     zState.dist = .5; zState.rise = 0; ent.rift = 0; ent.motes = [];   // 一出場就比小殭屍大
     BGM.stop(.8);                                      // 熄燈：音樂先停，殭屍王報完名再放加強版
     await tween(700, k => { ent.dark = .6 * k; });
+    if (!alive(run)) return;
     await story([{ who: "？？？", text: "哼！小的們都不中用……" }]);
+    if (!alive(run)) return;
     S2.active = true;
     // 從這裡開始，點畫面（或按 Enter／空白鍵）就跳過出場動畫和字卡
     ent.skip = false;
     const skip = e => { if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; ent.skip = true; if (ent.titleAnim) ent.titleAnim.finish(); };
+    ent.unbind = () => { removeEventListener("pointerdown", skip); removeEventListener("keydown", skip); ent.unbind = null; };
     addEventListener("pointerdown", skip); addEventListener("keydown", skip);
     DSFX.vortex(); DSFX.shake(stage, .8);
     await tween(700, k => { ent.rift = easeOut(k); });
+    if (!alive(run)) return;
     DSFX.boss();
-    const rumble = setInterval(() => DSFX.shake(stage, .5), 260);
+    const rumble = setInterval(() => { if (alive(run)) DSFX.shake(stage, .5); }, 260);
     await tween(1600, k => { zState.rise = easeOut(k); });
     clearInterval(rumble);
+    if (!alive(run)) return;
     DSFX.stamp(); DSFX.boss(); DSFX.flash("#d9b8ff", 320); DSFX.shake(stage, 2.2);
     dust();
     tween(600, k => { ent.rift = 1 - k; });
     await bossTitle();
+    if (!alive(run)) return;
     BGM.play("boss");
     await tween(500, k => { ent.dark = .6 - .35 * k; });
-    removeEventListener("pointerdown", skip); removeEventListener("keydown", skip); ent.skip = false;
+    if (ent.unbind) ent.unbind();
+    ent.skip = false;
+    if (!alive(run)) return;
     await story([{ who: "貪睡殭屍王", text: "本王親自上場啦！" }]);
   }
   // 落地揚起的灰塵（HTML 粒子，跟封印的光點一樣做法）
@@ -409,17 +422,32 @@
     else setTimeout(() => DSFX.wave(), 250);
     return a.finished.then(() => { ent.titleAnim = null; el.remove(); });
   }
+  // 詞語語音：用第一關同一個（按「進入夢境」時已解鎖的）audio 播，iPhone 才不會擋
   function sayWord() {
     const w = S2.words[S2.wi]; if (!w || !w.s) return;
-    const a = new Audio(w.s); a.play().catch(() => {});
+    speakId++; audio.pause(); audio.muted = false; audio.src = w.s;
+    audio.play().catch(() => { if (!$("stage2").hidden) fb("聲音沒有自動播出來，請按「聽這個詞」。", "mid"); });
   }
 
   // ---------- 對外 ----------
-  // 測試用：直接跳到第 n 波（0、1、2；2＝殭屍王），例如在主控台打 S2.debugWave(2)
-  S2.debugDist = d => { zState.dist = d; };
-  S2.debugHit = () => { zState.hitT = performance.now(); };   // 測試用：殭屍被金光打到的抖動   // 測試用：把殭屍直接移到某個距離（1＝走到面前）
-  S2.debugWave = n => { S2.onPracticeDone = null; S2.wi = n; S2.si = 0; S2.active = true; $("s2Listen").hidden = false; nextWave(); };
+  // 測試用（網址要加 ?dev 才有）：在主控台打 S2.debugWave(2) 直接跳到第 n 波（0、1、2；2＝殭屍王）
+  if (typeof DEV !== "undefined" && DEV) {
+    S2.debugDist = d => { zState.dist = d; };                     // 把殭屍直接移到某個距離（1＝走到面前）
+    S2.debugHit = () => { zState.hitT = performance.now(); };     // 殭屍被金光打到的抖動
+    S2.debugWave = n => { S2.onPracticeDone = null; S2.wi = n; S2.si = 0; S2.active = true; $("s2Listen").hidden = false; nextWave(); };
+  }
+  // 中途離開第二關：停掉殭屍、計時、出場動畫的點擊監聽，之後排好的下一波都不會再跑
+  S2.abort = function () {
+    S2.run++;
+    Object.assign(S2, { active: false, busy: true, practice: null, onPracticeDone: null, onDone: null });
+    if (ent.unbind) ent.unbind();
+    if (ent.titleAnim) ent.titleAnim.finish();
+    ent.skip = false; ent.dark = 0; ent.rift = 0; ent.motes = [];
+    drawing = false; stroke = []; showTarget = null;
+    zState.gone = true; $("s2Tali").hidden = true; $("s2Stage").classList.remove("danger");
+  };
   S2.start = async function (onDone) {
+    const run = ++S2.run;
     S2.onDone = onDone;
     Object.assign(S2, { words: pickWords(), wi: 0, si: 0, seals: [], allSeals: [], log: [], miss: 0, step: 0, busy: true, active: false });
     S2.total = S2.words.reduce((n, w) => n + w.h.length, 0);
@@ -429,6 +457,7 @@
     sizePad();
     // 教學：用一個不計分的字練習一次（計時暫停）
     await story([{ who: "神秘同學（從符紙裡傳來的聲音）", text: "別慌！聆聽聲音，把聲調畫出來，就能把殭屍封起來！" }]);
+    if (!alive(run)) return;
     const bank = FW_WORDS[st.dialect] || FW_WORDS["四縣腔"];
     const ids = new Set(S2.words.map(w => w.id)), words = new Set(S2.words.map(wordKey));
     const practicePool = bank.filter(w => !ids.has(w.id) && !words.has(wordKey(w)));
@@ -443,7 +472,9 @@
       fb("照綠色虛線畫畫看！", "mid");
       S2.busy = false;                                   // 開放畫板（練習不計時）
       await new Promise(r => { S2.onPracticeDone = r; });
+      if (!alive(run)) return;
       await story([{ who: "神秘同學（從符紙裡傳來的聲音）", text: "對，就是這樣！方向畫對，就能蓋上「封」印。" }]);
+      if (!alive(run)) return;
     }
     S2.active = true; $("s2Listen").hidden = false;
     nextWave();

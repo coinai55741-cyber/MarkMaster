@@ -715,14 +715,26 @@
 </main>
 <div id="dgSrc"></div><div id="dgSrc2"></div>
 
-<script src="data.js?v=20261201b"></script>
-<script src="dream/vector-avatar.js?v=5"></script>
+<!-- 題庫（quiz/<腔>.js）和角色引擎（dream/vector-avatar.js，約 2 MB）都改成之後才載入，前導故事不用等它們 -->
 <script src="dream/sfx.js?v=20261125c"></script>
 <script src="dream/bgm.js?v=3"></script>
-<script src="fireworks_data.js"></script>
-<script src="tone.js"></script>
+<script src="fireworks_data.js?v=20261201"></script>
+<script src="tone.js?v=20261201"></script>
 <script>
 const $ = id => document.getElementById(id);
+// 內部測試：網址加 ?dev 才開放 ?level= 和第二關的除錯函式
+const DEV = new URLSearchParams(location.search).has("dev");
+const loadScript = src => new Promise((ok, fail) => {
+  const s = document.createElement("script"); s.src = src;
+  s.onload = ok; s.onerror = () => { s.remove(); fail(new Error("載入失敗：" + src)); };
+  document.head.appendChild(s);
+});
+const QUIZ_V = "20261201b";   // 題庫有改（重跑 build_data.py）就換這個版本號
+const quizLoads = {};
+function loadQuiz(d) {
+  if (window.QUIZ?.[d]) return Promise.resolve();
+  return quizLoads[d] ||= loadScript(`quiz/${encodeURIComponent(d)}.js?v=${QUIZ_V}`).catch(e => { delete quizLoads[d]; throw e; });
+}
 const IC = n => `<svg class="ic" aria-hidden="true"><use href="ui/icons.svg#${n}"></use></svg>`;
 const PH = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const ROUND = 7;
@@ -741,19 +753,24 @@ const leaderboardService = (() => {
     ["劉O安", 86.73, 101000], ["曾O晴", 84.4, 132000], ["羅O庭", 81.96, 117000], ["鍾O睿", 78.31, 125000], ["彭O萱", 74.88, 109000],
     ["吳O廷", 71.5, 140000], ["徐O琳", 66.12, 128000], ["邱O翔", 61.03, 150000], ["賴O真", 55.47, 133000], ["葉O豪", 48.9, 145000],
   ].map(([displayName, score, elapsedMs], i) => ({ displayName, score, elapsedMs, submittedAt: new Date(2026, 10, 20, 9, i).toISOString() }));
+  // 其他 38 位參加者（不會進前 10 名）：讓假資料的筆數和參加人數一致，星等才分得出 1～5 星
+  for (let i = 0; i < 38; i++) entries.push({ displayName: "學員" + (i + 16), score: Math.round((46 - i * 1.1) * 100) / 100, elapsedMs: 150000 + i * 2500, submittedAt: new Date(2026, 10, 21, 9, i).toISOString() });
   let mine = null, plays = 120;
-  const rank = list => list.sort((a, b) => b.score - a.score || a.elapsedMs - b.elapsedMs || a.submittedAt.localeCompare(b.submittedAt)).map(e => e);
+  const order = (a, b) => b.score - a.score || a.elapsedMs - b.elapsedMs || a.submittedAt.localeCompare(b.submittedAt);
   const build = () => {
-    const all = rank(mine ? [...entries, mine] : entries.slice()).map((e, i) => ({ ...e, rank: i + 1, mine: e === mine }));
+    const all = (mine ? [...entries, mine] : entries.slice()).sort(order).map((e, i) => ({ ...e, rank: i + 1, mine: e === mine }));
     const me = all.find(e => e.mine) || null;
-    return { participantCount: 53 + (mine ? 1 : 0), playCount: plays, entries: all.slice(0, 10), myEntry: me };
+    return { participantCount: entries.length + (mine ? 1 : 0), playCount: plays, entries: all.slice(0, 10), myEntry: me };
   };
   return {
     async getLeaderboard() { return build(); },
+    // 回傳排行榜，另外加 runRank：「這一局」的成績排在第幾名（跟別人的最佳成績比）。正式後端也要回傳這個欄位
     async submitGameResult({ score, elapsedMs }) {
       plays++;
-      if (!mine || score > mine.score || (score === mine.score && elapsedMs < mine.elapsedMs)) mine = { displayName: "測○○", score, elapsedMs, submittedAt: new Date().toISOString() };
-      return build();
+      const run = { displayName: "測○○", score, elapsedMs, submittedAt: new Date().toISOString() };
+      const runRank = entries.filter(e => order(e, run) < 0).length + 1;
+      if (!mine || order(run, mine) < 0) mine = run;
+      return { ...build(), runRank };
     },
   };
 })();
@@ -761,6 +778,12 @@ let leaderboard = null;
 const medal = rank => rank <= 3
   ? `<img src="ui/icon_rank${rank}.png" alt="第 ${rank} 名${["金牌", "銀牌", "銅牌"][rank - 1]}"><span class="sr-only">第 ${rank} 名</span>`
   : `<b>${rank}</b>`;
+// 排行榜資料之後會來自後端：名次、分數、時間一律先轉成數字再放進畫面
+const cleanEntry = e => e && { ...e, rank: Math.max(1, parseInt(e.rank, 10) || 1), score: Number(e.score) || 0, elapsedMs: Number(e.elapsedMs) || 0 };
+function cleanBoard(lb) {
+  if (!lb) return lb;
+  return { ...lb, entries: (lb.entries || []).map(cleanEntry), myEntry: cleanEntry(lb.myEntry), participantCount: parseInt(lb.participantCount, 10) || 0, playCount: parseInt(lb.playCount, 10) || 0, runRank: parseInt(lb.runRank, 10) || null };
+}
 function renderLobbyBoard() {
   const lb = leaderboard; if (!lb) return;
   $("lbMyRank").textContent = lb.myEntry?.rank ?? "--";
@@ -775,7 +798,7 @@ function renderLobbyBoard() {
 }
 
 // ---- 題目與場景 ----
-const DIALECTS = ["四縣腔", "海陸腔", "大埔腔", "饒平腔", "詔安腔", "南四縣腔"].filter(d => QUIZ[d]);   // 順序同穿搭小達人
+const DIALECTS = ["四縣腔", "海陸腔", "大埔腔", "饒平腔", "詔安腔", "南四縣腔"];   // 順序同穿搭小達人；每個腔的題庫在 quiz/<腔>.js
 const LEVELS = { easy: "初級", mid: "中級", hard: "進階" };
 const SCENES = {
   classroom: { name: "教室", topics: ["早安問候", "自我介紹", "上課分組", "午餐", "午休", "自主學習", "多元選修", "升學申請", "交換學生", "選社團", "成立社團"] },
@@ -977,9 +1000,24 @@ function drawEvilAura(t, img, x, y, w, h, alpha) {
   scene.filter = `blur(${blur * .3}px) brightness(.45)`; scene.globalAlpha = alpha * .6; scene.drawImage(auraOut, X, Y, WW, HH);
   scene.restore(); scene.imageSmoothingEnabled = false;
 }
+// 角色引擎每個角色都有自己的動畫迴圈：用不到的時候停掉，省電、手機比較不會燙
+function avatarRun(a) {
+  if (!a || a._running) return;
+  a._running = true;
+  const loop = ms => { a.frame(ms / 1000); a.raf = requestAnimationFrame(loop); };
+  cancelAnimationFrame(a.raf); a.raf = requestAnimationFrame(loop);
+}
+function avatarPause(a) { if (!a) return; a._running = false; cancelAnimationFrame(a.raf); }
+let lastPaint = -1e9;
 function frame(t) {
+  requestAnimationFrame(frame);
+  const inGame = !$("game").hidden;
+  if (!inGame && $("stage2").hidden) return;           // 不在第一、二關：什麼都不用算
+  // 像素化很吃效能：每秒畫 30 格就夠（畫布沒清掉，中間的格子維持上一張）
+  if (t - lastPaint < 32) return;
+  lastPaint = t;
   const bg = BG[st.scene];
-  if (!$("game").hidden && av && av.canvas.width && bg && bg.img.complete) {
+  if (inGame && av && av.canvas.width && bg && bg.img.complete) {
     readSource();
     if (!palette) makePalette();
     if (palette) {
@@ -1049,13 +1087,28 @@ function frame(t) {
     }
   }
   st.elapsed = timer.get(); $("dgTime").textContent = $("s2Time").textContent = formatTime(st.elapsed);
-  $("game").style.setProperty("--opts-h", $("dgOpts").offsetHeight + "px");
-  requestAnimationFrame(frame);
+  if (inGame) $("game").style.setProperty("--opts-h", $("dgOpts").offsetHeight + "px");
 }
 
 // ---- 說話：前情句 → 問句（先都由同學說）----
 const audio = new Audio();
 let speakId = 0;
+// iPhone／iPad 要在使用者點擊的當下先播過一次，之後延遲播放的題目語音才不會被擋：按「進入夢境」時播一段靜音
+const SILENCE = "ui/silence.mp3";
+let audioUnlocked = false;
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  audio.muted = true; audio.src = SILENCE;
+  const p = audio.play();
+  const done = () => { if (audio.src.endsWith(SILENCE)) audio.pause(); audio.muted = false; };
+  if (p) p.then(done, () => { audio.muted = false; audioUnlocked = false; }); else done();
+}
+// 播放被瀏覽器擋掉：「再聽一次」不要一直閃，提示玩家自己點
+function playBlocked(talking) {
+  $("dgReplay").classList.remove("on");
+  if (talking && !$("game").hidden) $("dgPrompt").innerHTML = `<span class="dim">（聲音沒有自動播出來，請按「再聽一次」。）</span>`;
+}
 // 題目音檔進度條：qbar.lines 是這題要播的句子（前情 + 問句），durs 是各句秒數
 const qbar = { lines: [], durs: [], k: 0, t: 0, drag: false };
 const fmtSec = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
@@ -1095,8 +1148,9 @@ function sayLines(lines, talking, k0 = 0, t0 = 0) {
   const go = (k, t) => {
     if (id !== speakId || k >= lines.length) { $("dgReplay").classList.remove("on"); return; }
     const l = lines[k]; if (!l.s) return go(k + 1, 0);
-    audio.src = l.s;
-    if (t > 0) audio.addEventListener("loadedmetadata", () => { audio.currentTime = t; }, { once: true });
+    audio.muted = false; audio.src = l.s;
+    // 從中間開始播：跳到第 t 秒（只套用在這個音檔，換檔之後不會誤用）
+    if (t > 0) { const src = audio.src; audio.addEventListener("loadedmetadata", () => { if (audio.src === src) audio.currentTime = t; }, { once: true }); }
     $("dgReplay").classList.toggle("on", talking);
     if (onBar) { qbar.k = k; qbar.t = t; paintQBar(); }
     audio.onended = () => { if (onBar) { qbar.t = qbar.durs[k]; paintQBar(); } setTimeout(() => go(k + 1, 0), 450); };
@@ -1105,7 +1159,7 @@ function sayLines(lines, talking, k0 = 0, t0 = 0) {
       if (!talking) return;
       if (k === lines.length - 1) av.play("explain");
       av.speak(audio, (l.k || []).map(([t, mouth]) => ({ t, mouth })));
-    }).catch(() => {});
+    }).catch(() => { if (id === speakId) playBlocked(talking); });
   };
   go(k0, t0);
 }
@@ -1145,7 +1199,11 @@ $("dgBar").addEventListener("keydown", e => {
 // ---- 畫面切換 ----
 // 換畫面時順便換背景音樂（dream/bgm.js）：故事、說明頁、醒來、成績頁＝lobby；第一關＝stage1；第二關＝stage2（殭屍王出場後換 boss）
 const SCREEN_BGM = { intro: "lobby", lobby: "lobby", game: "stage1", stage2: "stage2", result: "lobby" };
-function show(id) { for (const s of ["intro", "lobby", "game", "stage2", "result"]) $(s).hidden = s !== id; window.scrollTo(0, 0); BGM.play(SCREEN_BGM[id]); }
+function show(id) {
+  for (const s of ["intro", "lobby", "game", "stage2", "result"]) $(s).hidden = s !== id;
+  window.scrollTo(0, 0); BGM.play(SCREEN_BGM[id]);
+  if (id === "game") avatarRun(av); else { avatarPause(av); avatarPause(av2); }   // 同學只在第一關（和轉場）會動
+}
 // 劇情對話（GALGAME 樣式）：beats = [{ who, text, fx, hero, stand }]
 //   點一下（或按 Enter／空白鍵）換下一句；fx 在顯示這句時執行
 //   hero：主角說話時對話框左邊的小半身像（沒寫＝這句不顯示）
@@ -1168,7 +1226,7 @@ function story(beats, opts = {}) {
     let k = 0;
     const el = $("story");
     heroSrc = null; standWho = null;
-    const finish = () => { el.hidden = true; Eyes.place(); el.onclick = null; removeEventListener("keydown", key); skipStory = null; $("vnSkip").hidden = true; setVnImg($("vnHero"), null); setVnImg($("vnStand"), null); liveStand = false; $("vnLive").hidden = true; done(); };
+    const finish = () => { el.hidden = true; Eyes.place(); el.onclick = null; removeEventListener("keydown", key); skipStory = null; $("vnSkip").hidden = true; setVnImg($("vnHero"), null); setVnImg($("vnStand"), null); liveStand = false; avatarPause(av2); $("vnLive").hidden = true; done(); };
     const showBeat = () => {
       const b = beats[k];
       // 名牌：括號裡的補充（例如「（從符紙裡傳來的聲音）」）字小一點，名牌才不會換行壓到台詞
@@ -1182,7 +1240,7 @@ function story(beats, opts = {}) {
       if (b.stand !== undefined) { setVnImg($("vnStand"), b.stand); standWho = b.stand ? b.who : null; $("vnStand").classList.toggle("center", !!b.center); $("vnStand").classList.toggle("glow", !!b.glow); $("vnStand").classList.toggle("shadow", !!b.shadow); $("vnStand").classList.toggle("mcenter", !!b.mcenter); }   // mcenter：手機版置中放大   // glow：冒答對時的金光   // center：置中、放大、只露到腰
       $("vnStand").classList.toggle("idle", !!standWho && b.who !== standWho);   // 不是他在講話：壓暗、往後退一點
       // live：中間的人改用會動的神秘同學（畫布），位置、大小、金光、壓暗都跟 vnStand 一樣
-      if (b.stand !== undefined) liveStand = !!b.live && !!b.stand;
+      if (b.stand !== undefined) { liveStand = !!b.live && !!b.stand; liveStand ? avatarRun(av2) : avatarPause(av2); }
       const lv = $("vnLive"); lv.hidden = !liveStand;
       if (liveStand) { $("vnStand").hidden = true; lv.className = $("vnStand").className; lv.style.setProperty("--hf", .48); lv.style.setProperty("--cut", .1); }
       el.style.setProperty("--vnbox", el.querySelector(".vn-box").offsetHeight + "px");   // 手機版：右邊的角色站在對話框上緣
@@ -1273,9 +1331,9 @@ function chipRow(el, items, cur, onPick) {
     b._paint = paint; el.appendChild(b);
   });
 }
-chipRow($("dialects"), DIALECTS.map(d => [d, d]), st.dialect, d => st.dialect = d);
-// 難度：平常照 ROUND_LEVELS 由易到難；測試時可用網址參數 ?level=easy|mid|hard 讓整局同一種難度
-const qLevel = new URLSearchParams(location.search).get("level"); if (LEVELS[qLevel]) st.level = qLevel;
+chipRow($("dialects"), DIALECTS.map(d => [d, d]), st.dialect, d => { st.dialect = d; loadQuiz(d).catch(() => {}); });   // 選了腔調就先在背景下載題庫
+// 難度：平常照 ROUND_LEVELS 由易到難；內部測試時可用 ?dev&level=easy|mid|hard 讓整局同一種難度（沒有 ?dev 就不理會，免得玩簡單題刷榜）
+const qLevel = new URLSearchParams(location.search).get("level"); if (DEV && LEVELS[qLevel]) st.level = qLevel;
 // 音樂按鈕：只開關背景音樂（記在 localStorage）；題目語音和音效一律照常播放
 function setMusic(on) {
   BGM.setMuted(!on);
@@ -1287,10 +1345,18 @@ DSFX.setMuted(false);   // 舊版的聲音按鈕會把音效也關掉並記下�
 $("rankToggle").onclick = () => { $("rankModal").hidden = false; };
 $("rankClose").onclick = $("rankClose2").onclick = () => { $("rankModal").hidden = true; };
 $("rankModal").onclick = e => { if (e.target === $("rankModal")) $("rankModal").hidden = true; };
-const toLobby = async () => { speakId++; audio.pause(); timer.pause(); $("story").hidden = true; leaderboard = await leaderboardService.getLeaderboard(); renderLobbyBoard(); show("lobby"); };
+// 中途離開：這一局作廢。runId 換號後，還沒觸發的計時（題目語音、符紙、第二關的下一波、殭屍王出場）都不會再執行
+let runId = 0;
+const later = (fn, ms) => { const r = runId; setTimeout(() => { if (r === runId) fn(); }, ms); };
+const toLobby = async () => {
+  runId++; speakId++; audio.pause(); timer.pause(); DSFX.hum?.stop?.();
+  window.S2?.abort();
+  $("story").hidden = true; skipStory = null; liveStand = false; avatarPause(av2); $("vnLive").hidden = true; $("vnSkip").hidden = true; Eyes.clear();
+  document.querySelectorAll(".dg-crack, .dg-vortex, .dg-paper, .s2-boss-title, .s2-light").forEach(el => el.remove());
+  leaderboard = cleanBoard(await leaderboardService.getLeaderboard()); renderLobbyBoard(); show("lobby"); };
 $("gameBack").onclick = $("resBack").onclick = $("resHome").onclick = $("s2Back").onclick = toLobby;
 $("s2Listen").onclick = () => S2.replayWord();
-async function showLeaderboard() { leaderboard = await leaderboardService.getLeaderboard(); renderResult(false); show("result"); $("resRankTitle").scrollIntoView({ behavior: "smooth", block: "start" }); $("resRankTitle").focus({ preventScroll: true }); }
+async function showLeaderboard() { leaderboard = cleanBoard(await leaderboardService.getLeaderboard()); renderResult(); show("result"); $("resRankTitle").scrollIntoView({ behavior: "smooth", block: "start" }); $("resRankTitle").focus({ preventScroll: true }); }
 // 符紙要黏在背景上同一個位置：照 background-size: cover 的算法換算 320×180 的座標
 function placeLobbyFu() {
   const W = innerWidth, H = innerHeight, sc = Math.max(W / 320, H / 180), el = $("lobbyFu");
@@ -1383,7 +1449,7 @@ const kidAura = (() => {
   return { start, draw, nz, ready: () => noiseReady };
 })();
 $("resAll").onclick = showLeaderboard;
-$("lbAll").onclick = async () => { DSFX.decide(); leaderboard = await leaderboardService.getLeaderboard(); renderLobbyBoard(); $("rankModal").hidden = false; $("rankModal").querySelector(".lobby-rank-modal").focus(); };
+$("lbAll").onclick = async () => { DSFX.decide(); leaderboard = cleanBoard(await leaderboardService.getLeaderboard()); renderLobbyBoard(); $("rankModal").hidden = false; $("rankModal").querySelector(".lobby-rank-modal").focus(); };
 
 // 人物圖（GALGAME 立繪）：主角、同學是原本的插畫；神秘同學、進夢境後的主角是像素畫（檔名有 _px）
 const VN = {
@@ -1404,13 +1470,22 @@ const PROLOGUE = [
   { who: "你", hero: VN.heroSurprised, text: "欸！",                                                      // 驚訝 → 閃一閃變像素畫
     fx: () => setTimeout(() => flickerTo($("vnHero"), VN.heroSurprisedPx), 500) },
 ];
-function start() {
+let starting = false;
+async function start() {
+  if (starting) return;
+  unlockAudio();                                   // 要在點擊的當下執行，放在任何 await 之前
+  const btn = $("startBtn"), label = btn.textContent;
+  if (!window.QUIZ?.[st.dialect]) { starting = true; btn.disabled = true; btn.textContent = "題目載入中…"; }
+  try { await loadQuiz(st.dialect); }
+  catch { window.alert("題目載入失敗，請檢查網路後再試一次。"); return; }
+  finally { if (starting) { starting = false; btn.disabled = false; btn.textContent = label; } }
   const qs = buildRound();
   if (qs.length < ROUND) {
     window.alert("這個腔調目前無法從七個場景各抽一題。");
     return;
   }
-  Object.assign(st, { qs, i: 0, score: 0, fu: 0, log: [], scene: null, elapsed: 0 });
+  runId++;
+  Object.assign(st, { qs, i: 0, score: 0, score2: 0, fu: 0, log: [], scene: null, elapsed: 0, runRank: null });
   timer.reset(); timer.resume();
   $("game").querySelector(".dg-ui").hidden = false;
   $("dgFuN").textContent = "0";
@@ -1453,7 +1528,7 @@ function renderQ() {
   const lines = [...item.ctx, item.q];
   buildQBar(lines);
   $("dgReplay").onclick = () => sayLines(lines, true);
-  setTimeout(() => sayLines(lines, true), st.i === 0 ? 400 : 900);
+  later(() => sayLines(lines, true), st.i === 0 ? 400 : 900);
 }
 function dropPaper() {
   const sr = sceneCv.getBoundingClientRect(), fb = $("dgFu").getBoundingClientRect();
@@ -1477,14 +1552,15 @@ function answer(n) {
   const cur = st.qs[st.i]; if (cur.done) return; cur.done = true;
   const chosen = cur.opts[n], right = chosen.right;
   if (right) st.score += 10;
-  st.log.push({ item: cur.item, chosen, right, scene: sceneOf(cur.item.topic) });
+  // shown：畫面上那個正確選項（有「也可當答案」的題目，每局出現的正解可能不同），成績頁回顧顯示這一句
+  st.log.push({ item: cur.item, chosen, right, shown: cur.opts.find(o => o.right), scene: sceneOf(cur.item.topic) });
   cur.opts.forEach(o => { o.el.classList.add("done"); if (o.right) o.el.classList.add("ok"); else if (o === chosen) o.el.classList.add("bad"); });
   const it = cur.item;
   // 遊戲中不顯示題目文字與華語意思（最後成績頁才顯示），只用旁白描述同學的反應
   $("dgPrompt").innerHTML = `<span class="dim">${right ? "（神秘同學笑著點點頭。）" : "（神秘同學歪著頭，好像聽不太懂……）"}</span>`;
   $("dgCue").hidden = false;
   // 選項上方不放對錯提示：對錯看選項的綠／紅框、符紙、音效和同學的反應
-  if (right) { DSFX.correct(); av.setExpression("smile"); av.play("mb_wave"); glowT0 = performance.now(); setTimeout(dropPaper, 450); }
+  if (right) { DSFX.correct(); av.setExpression("smile"); av.play("mb_wave"); glowT0 = performance.now(); later(dropPaper, 450); }
   else { DSFX.wrong(); DSFX.shake($("dgStage"), 1); DSFX.shake($("dgMsg"), .6); av.setExpression("troubled"); av.play("think"); evilT0 = performance.now(); DSFX.vortex(); }   // 答錯：同學變殭屍
   // 選完不唸答案（答案句子到最後的成績頁才能聽）
   $("dgNext").innerHTML = (st.i + 1 < ROUND ? "下一夢" : "看結果") + IC("chevron-right");
@@ -1510,16 +1586,18 @@ function starOf(rank, people, total) {
   if (rank === 1 && p <= .05 && Math.round(total * 100) >= 10000) return 5;   // 參加不到 20 人時，第 1 名不在前 5%，拿不到 5 星
   return p <= .2 ? 4 : p <= .5 ? 3 : p <= .8 ? 2 : 1;
 }
-function renderResult(played) {
+// 星等、稱號、評語、名次都照「這一局」算（st.runRank＝這局的名次）；排行榜列表仍是每個人的最佳成績
+function renderResult() {
   const lb = leaderboard, me = lb?.myEntry;
   const total = st.score + (st.score2 || 0);
-  const stars = starOf(me?.rank, lb?.participantCount, me ? me.score : total), tier = RESULT_TIERS[stars];
+  const runRank = st.runRank || me?.rank;
+  const stars = starOf(runRank, lb?.participantCount, total), tier = RESULT_TIERS[stars];
   $("resComment").textContent = tier.comment;
   $("resArt").src = `ui/result_tier${stars}.png`; $("resArt").alt = `通關圖：${tier.title}`;
   $("resDialect").textContent = st.dialect; $("resTitle").textContent = tier.title;
   $("resStars").innerHTML = [1, 2, 3, 4, 5].map(n => `<span class="${n <= stars ? "on" : ""}">★</span>`).join("");
   $("resStars").setAttribute("aria-label", `${stars} 星`);
-  $("resRank").textContent = me ? `第${me.rank}名` : "--";
+  $("resRank").textContent = runRank ? `第${runRank}名` : "--";
   $("resTime").textContent = formatTime(st.elapsed); $("resScore").textContent = `${(st.score + (st.score2 || 0)).toFixed(2)}分`;
   const row = (e, cls) => `<li class="${cls}"><span class="result-rank-place" tabindex="0" aria-label="第 ${e.rank} 名，${esc(e.displayName)}，計時 ${formatRankTime(e.elapsedMs)}，分數 ${e.score}">${medal(e.rank)}</span><span>${esc(e.displayName)}</span><span>${Number.isInteger(e.score) ? e.score : e.score.toFixed(2)}</span><time>${formatRankTime(e.elapsedMs)}</time></li>`;
   let html = lb.entries.map(e => row(e, e.mine ? "mine" : "")).join("");
@@ -1536,7 +1614,7 @@ function renderReview(listening, tones) {
   </div>`;
   const grade = (passed, score, status) => `<div class="rv-grade"><span>${score}</span><span class="rv-status">${IC(passed ? "check" : "close")}${status}</span></div>`;
   const group = (title, summary, items) => `<section class="rv-group"><header class="rv-stage"><h3>${title}</h3><span>${summary}</span></header><div class="rv-items">${items}</div></section>`;
-  const questions = listening.map(({ item, chosen, right }, i) => `
+  const questions = listening.map(({ item, chosen, right, shown }, i) => `
     <article class="rv-item${right ? "" : " failed"}">
       <header class="rv-head">
         <h4><span class="rv-number">第 ${i + 1} 題</span> ${esc(item.topic)}</h4>
@@ -1545,7 +1623,7 @@ function renderReview(listening, tones) {
       <div class="rv-content">
         ${line(item.q, `第 ${i + 1} 題題目`, "rv-question")}
         <div class="rv-answers">
-          <div class="rv-answer"><b class="rv-label">正確答案</b>${line(item.a, `第 ${i + 1} 題正確答案`)}</div>
+          <div class="rv-answer"><b class="rv-label">正確答案</b>${line(shown || item.a, `第 ${i + 1} 題正確答案`)}</div>
           ${right ? "" : `<div class="rv-answer chosen"><b class="rv-label">你選的答案</b>${line(chosen, `第 ${i + 1} 題所選答案`)}</div>`}
         </div>
       </div>
@@ -1584,6 +1662,7 @@ $("resReview").addEventListener("click", e => {
   audio.onended = () => b.classList.remove("on");
 });
 async function finish() {
+  const run = runId;   // 每個 await 之後檢查：中途按了「返回列表」就不再往下走
   timer.pause(); speakId++; audio.pause();
   $("game").querySelector(".dg-ui").hidden = true;
   // 場景裡的同學：最後一題答錯（變成殭屍）就繼續疑惑，答對才驚訝
@@ -1597,8 +1676,10 @@ async function finish() {
     { who: "", text: "（四周的教室開始一塊一塊地裂開……）", fx: () => { crack = crackFx(); } },
     { who: "？？？", stand: VN.bossShadow, center: true, shadow: true, text: "是誰，擾我清夢！", fx: () => { BGM.stop(1.5); DSFX.vortex(); const v = document.createElement("div"); v.className = "dg-vortex"; document.body.appendChild(v); setTimeout(() => v.remove(), 1500); } },
   ], { skip: true });   // 可跳過（刷榜時不用一句一句點）
+  if (run !== runId) return;
   await swirlAway(crack);
   if (crack) crack.remove();
+  if (run !== runId) return;
   show("stage2");
   await S2.start(ending);
 }
@@ -1619,11 +1700,13 @@ async function swirlAway(crack) {
 }
 // 第二關結束：殭屍王被封印 → 夢境補起來 → 醒來（同學叫你起床）→ 總成績與排行榜
 async function ending() {
+  const run = runId;
   timer.pause(); BGM.stop(2);   // 殭屍王被封印：音樂收掉，醒來回到教室再放 lobby
   await story([
     { who: "貪睡殭屍王", text: "哎喲……好啦我錯了，我去別處找地方睡……", fx: () => DSFX.cancel() },
     { who: "", text: "（符紙發出金光，把裂開的夢一片一片補了回去。）", fx: () => { DSFX.fanfare(); DSFX.flash("#fff2b0", 700); } },
   ], { skip: true });
+  if (run !== runId) return;
   // 醒來：脫離夢境，回到原本（非像素）的教室，主角和同學都是原本的插畫
   DSFX.flash("#ffffff", 900); DSFX.wake();
   $("introBack").hidden = true;
@@ -1633,11 +1716,12 @@ async function ending() {
     { who: "同學", stand: VN.mateThink, mcenter: true, text: "你剛剛睡覺手一直在空中比來比去欸，在幹嘛？" },
     { who: "你", hero: VN.heroLaugh, text: "我去驅魔了。" },   // 動作：看著手上的符紙，大笑（hero_laugh 圖）
   ], { skip: true });
+  if (run !== runId) return;
   st.score2 = S2.score();
   st.elapsed = timer.get();
   const total = Math.round((st.score + st.score2) * 100) / 100;
-  leaderboard = await leaderboardService.submitGameResult({ score: total, elapsedMs: st.elapsed });
-  renderResult(true); show("result"); DSFX.fanfare();
+  leaderboard = cleanBoard(await leaderboardService.submitGameResult({ score: total, elapsedMs: st.elapsed }));
+  st.runRank = leaderboard.runRank; renderResult(); show("result"); DSFX.fanfare();
 }
 $("resReplay").onclick = start;
 $("startBtn").onclick = start;
@@ -1669,13 +1753,22 @@ function prepAvatar(a) {
   return a;
 }
 (async () => {
-  leaderboard = await leaderboardService.getLeaderboard(); renderLobbyBoard();
+  leaderboard = cleanBoard(await leaderboardService.getLeaderboard()); renderLobbyBoard();
+  // 角色引擎約 2 MB：前導故事開始後才在背景下載；下載完之前「進入夢境」顯示「角色載入中…」
+  for (let tries = 0; !window.VectorAvatar; tries++) {
+    try { await loadScript("dream/vector-avatar.js?v=5"); }
+    catch (e) { if (tries >= 2) { $("startBtn").textContent = "載入失敗，請重新整理"; return; } await new Promise(r => setTimeout(r, 1500)); }
+  }
   av = prepAvatar(await VectorAvatar.Avatar.create($("dgSrc"), { vectorUrl: "dream/classmate.json", width: 560, height: 600, idle: "idle" }));
   av2 = prepAvatar(await VectorAvatar.Avatar.create($("dgSrc2"), { vectorUrl: "dream/classmate.json", width: 560, height: 600, idle: "idle" }));
+  av._running = av2._running = true;
+  if ($("game").hidden) avatarPause(av);
+  avatarPause(av2);
   requestAnimationFrame(frame);
   $("startBtn").disabled = false; $("startBtn").textContent = "進入夢境";
+  loadQuiz(st.dialect).catch(() => {});   // 預設腔調的題庫也先下載好
 })();
 </script>
-<script src="dream/stage2.js?v=20261127c"></script>
+<script src="dream/stage2.js?v=20261201"></script>
 </body>
 </html>
