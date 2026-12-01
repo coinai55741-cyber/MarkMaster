@@ -5,6 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
 from context_lines import dialogue_lines, needed
+sys.path.insert(0, str(Path(__file__).resolve().parent / "data" / "情境應答"))
+from make_pairs import EXTRA_DECOYS  # noqa: E402
 
 HERE = Path(__file__).parent
 SRC = HERE / "data" / "情境應答"
@@ -20,7 +22,7 @@ def jobs():
                 for p in PREFIXES:
                     seen[r[f"{p}序號"]] = r[f"{p}MP3"]
         lines = dialogue_lines(d)
-        for n in needed():   # 前情句
+        for n in needed() + sorted(EXTRA_DECOYS):   # 前情句、額外遠誘答
             seen[str(n)] = lines[n]["MP3網址"]
         for n, url in seen.items():
             yield d, n, url

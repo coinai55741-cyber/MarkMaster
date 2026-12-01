@@ -135,7 +135,7 @@
   <textarea id="dlgText" readonly></textarea>
   <div class="acts"><button id="dlgCopy" class="pri">再複製一次</button><button id="dlgClose">關閉</button></div>
 </dialog>
-<script src="data.js?v=20261201b"></script>
+<script src="data.js?v=20261201e"></script>
 <script>
 const $ = id => document.getElementById(id);
 const AUDIO = "";
@@ -166,7 +166,7 @@ function updateProgress() {
 function farOf(item, keepExcluded) {
   const bank = QUIZ[$("dia").value], nears = new Set(item.near.map(x => x.h)), m = new Map();
   const alts = new Set((item.alt || []).map(x => x.h));
-  for (const x of bank) if (x.decoy && x.topic !== item.topic && x.a.h !== item.a.h && (keepExcluded || !alts.has(x.a.h)) && !nears.has(x.a.h) && (keepExcluded || !(item.xfar || []).includes(x.a.h)) && !m.has(x.a.h)) m.set(x.a.h, { ...x.a, from: x.topic });
+  for (const x of [...bank, ...((window.QUIZ_EXTRA || {})[$("dia").value] || [])]) if (x.decoy && x.topic !== item.topic && x.a.h !== item.a.h && (keepExcluded || !alts.has(x.a.h)) && !nears.has(x.a.h) && (keepExcluded || !(item.xfar || []).includes(x.a.h)) && !m.has(x.a.h)) m.set(x.a.h, { ...x.a, from: x.topic });
   return [...m.values()].sort((a, b) => no(a) - no(b));
 }
 
@@ -199,7 +199,8 @@ function build() {
 // 某腔所有句子：序號 → { 句子, 主題 }（匯出時用來找標記過、但這次沒抽到的誘答）
 function lineIndex(dia) {
   const m = new Map();
-  for (const x of QUIZ[dia]) for (const L of [...x.ctx, x.q, x.a, ...x.near]) if (!m.has(no(L))) m.set(no(L), { L, topic: x.topic });
+  for (const x of QUIZ[dia]) for (const L of [...x.ctx, x.q, x.a, ...x.near, ...(x.alt || [])]) if (!m.has(no(L))) m.set(no(L), { L, topic: x.topic });
+  for (const x of (window.QUIZ_EXTRA || {})[dia] || []) if (!m.has(no(x.a))) m.set(no(x.a), { L: x.a, topic: x.topic });   // 額外遠誘答
   return m;
 }
 

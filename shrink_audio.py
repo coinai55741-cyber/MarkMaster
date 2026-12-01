@@ -13,11 +13,13 @@ RATE = 64   # kbps
 
 
 def info(p):
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=bit_rate:stream=channels",
+    # 用音訊串流本身的位元率判斷：很短的檔案用整個檔案算（format）會因為檔頭偏高，已經轉過的又被重轉
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels,bit_rate",
                         "-of", "json", str(p)], capture_output=True, text=True)
     j = json.loads(r.stdout or "{}")
-    ch = (j.get("streams") or [{}])[0].get("channels", 2)
-    br = int((j.get("format") or {}).get("bit_rate", 0) or 0)
+    st = (j.get("streams") or [{}])[0]
+    ch = st.get("channels", 2)
+    br = int(st.get("bit_rate", 0) or 0)
     return ch, br
 
 

@@ -756,7 +756,7 @@ const loadScript = src => new Promise((ok, fail) => {
   s.onload = ok; s.onerror = () => { s.remove(); fail(new Error("載入失敗：" + src)); };
   document.head.appendChild(s);
 });
-const QUIZ_V = "20261201d";   // 題庫有改（重跑 build_data.py）就換這個版本號
+const QUIZ_V = "20261201e";   // 題庫有改（重跑 build_data.py）就換這個版本號
 const quizLoads = {};
 function loadQuiz(d) {
   if (window.QUIZ?.[d]) return Promise.resolve();
@@ -885,7 +885,7 @@ function buildRound() {
   return shuffle(selected).map((item, i) => {
     // 正解：原本的答句＋「也可當答案」（alt）隨機挑 1 句；其他選項一律避開這些句子，3 個選項裡只會有 1 個對的
     const answers = [item.a, ...(item.alt || [])], ok = new Set(answers.map(x => x.h));
-    const far = [...new Map(bank.filter(x => x.decoy && x.topic !== item.topic && !ok.has(x.a.h) && !(item.xfar || []).includes(x.a.h)).map(x => [x.a.h, x.a])).values()];   // 同一句答句只算一次；xfar＝檢查後判定不適用這題的遠誘答
+    const far = [...new Map([...bank, ...(window.QUIZ_EXTRA?.[st.dialect] || [])].filter(x => x.decoy && x.topic !== item.topic && !ok.has(x.a.h) && !(item.xfar || []).includes(x.a.h)).map(x => [x.a.h, x.a])).values()];   // 同一句答句只算一次；xfar＝檢查後判定不適用這題的遠誘答
     const level = st.level || ROUND_LEVELS[i] || "hard";
     const nearPool = item.near.filter(n => !ok.has(n.h));
     const near = pick(nearPool, level === "hard" ? 2 : level === "mid" ? 1 : 0);   // 近誘答被標成也可當答案時，不足的用遠誘答補

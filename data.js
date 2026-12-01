@@ -557,9 +557,17 @@ window.QUIZ = {
 }
 ],
 "xfar": [
+"𠊎堵好乜愛去尋書。",
 "𠊎參加合唱團。"
 ],
 "alt": [
+{
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˇ oi hi caˇ ziiˊ liau 。",
+"s": "audio/四縣腔/94.mp3",
+"k": []
+},
 {
 "h": "𠊎想去借兜仔繪本。",
 "m": "我想去借一些繪本。",
@@ -7354,6 +7362,20 @@ window.QUIZ = {
 "xfar": [],
 "alt": [
 {
+"h": "聽起來就當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˊ hiˋ loiˇ qiu dongˊ hoˋ  gauˋ 。ngaiˇ tin cog oi hi 。",
+"s": "audio/四縣腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ hanˋ dedˋ ge giˊ fi dongˊ ienˇ oi hi loˋ！",
+"s": "audio/四縣腔/186.mp3",
+"k": []
+},
+{
 "h": "恁重要个活動，仰做得無參加呢?",
 "m": "這麼重要的活動，怎麼可以錯過呢?",
 "p": "anˋ cung ieu ge fad tung ，ngiongˋ zo dedˋ moˇ camˊ gaˊ noˇ ?",
@@ -7734,7 +7756,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"聽起來就當好搞。𠊎定著愛去。"
+],
 "alt": []
 },
 {
@@ -17962,7 +17986,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"若係你愛去，記得湊𠊎共下去。"
+],
 "alt": [
 {
 "h": "恁重要个活動，仰做得無參加呢?",
@@ -18381,8 +18407,25 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
-"alt": []
+"xfar": [
+"若係你愛去，記得湊𠊎共下去。"
+],
+"alt": [
+{
+"h": "聽起來就當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˊ hiˋ loiˇ qiu dongˊ hoˋ  gauˋ 。ngaiˇ tin cog oi hi 。",
+"s": "audio/四縣腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ hanˋ dedˋ ge giˊ fi dongˊ ienˇ oi hi loˋ！",
+"s": "audio/四縣腔/186.mp3",
+"k": []
+}
+]
 },
 {
 "id": 59,
@@ -21334,7 +21377,11 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"該𠊎可能會報名兩門，一門同食有關，另外一門學隻實用个外語。",
+"該就較無問題了！𫣆俚共下來去報名。",
+"恁罕得个機會當然愛去囉！"
+],
 "alt": [
 {
 "h": "𠊎吂決定。你有麼个建議無?",
@@ -22008,9 +22055,17 @@ window.QUIZ = {
 }
 ],
 "xfar": [
+"𠊎堵好乜愛去尋書。",
 "𠊎參加合唱團。"
 ],
 "alt": [
+{
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˇ oi hi caˇ ziiˊ liau 。",
+"s": "audio/南四縣腔/94.mp3",
+"k": []
+},
 {
 "h": "𠊎想去借兜仔繪本。",
 "m": "我想去借一些繪本。",
@@ -29185,6 +29240,20 @@ window.QUIZ = {
 "xfar": [],
 "alt": [
 {
+"h": "聽起來就蓋好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˊ hiˋ loiˇ qiu goi hoˋ gauˋ。ngaiˇ tin cog oi hi 。",
+"s": "audio/南四縣腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去喔！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ honˋ dedˋ ge giˊ fi dongˊ ianˇ oi hi oˊ！",
+"s": "audio/南四縣腔/186.mp3",
+"k": []
+},
+{
 "h": "恁重要个活動，仰做得毋參加呢?",
 "m": "這麼重要的活動，怎麼可以錯過呢?",
 "p": "anˋ cung ieu ge fad tung ，ngiongˋ zo dedˋ mˇ camˊ gaˊ noˋ ?",
@@ -29585,7 +29654,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"聽起來就蓋好搞。𠊎定著愛去。"
+],
 "alt": []
 },
 {
@@ -40409,7 +40480,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"係你愛去，記得邀𠊎共下來去。"
+],
 "alt": [
 {
 "h": "恁重要个活動，仰做得毋參加呢?",
@@ -40832,8 +40905,25 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
-"alt": []
+"xfar": [
+"係你愛去，記得邀𠊎共下來去。"
+],
+"alt": [
+{
+"h": "聽起來就蓋好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˊ hiˋ loiˇ qiu goi hoˋ gauˋ。ngaiˇ tin cog oi hi 。",
+"s": "audio/南四縣腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去喔！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ honˋ dedˋ ge giˊ fi dongˊ ianˇ oi hi oˊ！",
+"s": "audio/南四縣腔/186.mp3",
+"k": []
+}
+]
 },
 {
 "id": 59,
@@ -44025,7 +44115,11 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"該𠊎可能會報名兩門，一門同食有關，另外一門學習實用个外語。",
+"該就較無問題咧！𠊎等共下來去報名哪！",
+"恁罕得个機會當然愛去喔！"
+],
 "alt": [
 {
 "h": "𠊎毋曾決定。你有麼个建議無?",
@@ -44731,9 +44825,17 @@ window.QUIZ = {
 }
 ],
 "xfar": [
+"𠊎堵好乜愛去尋書。",
 "𠊎參加合唱團。"
 ],
 "alt": [
+{
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngai oiˇ hiˇ ca ziiˋ liau⁺ 。",
+"s": "audio/海陸腔/94.mp3",
+"k": []
+},
 {
 "h": "𠊎想去借兜人公書。",
 "m": "我想去借一些繪本。",
@@ -52620,6 +52722,20 @@ window.QUIZ = {
 "xfar": [],
 "alt": [
 {
+"h": "聽起來就當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˇ hiˊ loi  ciu⁺ dongˋ hoˊ gauˊ 。ngai tin⁺ chogˋ oiˇ hiˇ 。",
+"s": "audio/海陸腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˊ hanˊ ded gaiˇ giˋ fui⁺ dongˋ rhan oiˇ hiˇ lo！",
+"s": "audio/海陸腔/186.mp3",
+"k": []
+},
+{
 "h": "恁重要个活動，仰做得無參加呢?",
 "m": "這麼重要的活動，怎麼可以錯過呢?",
 "p": "anˊ chung⁺ rhauˇ gaiˇ fadˋ tung⁺ ，ngiongˊ zoˇ ded mo camˋ gaˋ no ?",
@@ -53036,7 +53152,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"聽起來就當好搞。𠊎定著愛去。"
+],
 "alt": []
 },
 {
@@ -65444,7 +65562,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"係你愛去，記得湊𠊎共下去。"
+],
 "alt": [
 {
 "h": "恁重要个活動，仰做得無參加呢?",
@@ -65943,8 +66063,25 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
-"alt": []
+"xfar": [
+"係你愛去，記得湊𠊎共下去。"
+],
+"alt": [
+{
+"h": "聽起來就當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˇ hiˊ loi  ciu⁺ dongˋ hoˊ gauˊ 。ngai tin⁺ chogˋ oiˇ hiˇ 。",
+"s": "audio/海陸腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˊ hanˊ ded gaiˇ giˋ fui⁺ dongˋ rhan oiˇ hiˇ lo！",
+"s": "audio/海陸腔/186.mp3",
+"k": []
+}
+]
 },
 {
 "id": 59,
@@ -69420,7 +69557,11 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"該𠊎可能會報名兩門，一門摎食有關，另外一門學隻實用个外語。",
+"該就較無問題了！𫣆俚共下來去報名哪！",
+"恁罕得个機會當然愛去囉！"
+],
 "alt": [
 {
 "h": "𠊎吂決定。你有麼个建議無?",
@@ -70126,9 +70267,17 @@ window.QUIZ = {
 }
 ],
 "xfar": [
+"𠊎堵好乜愛去尋書。",
 "𠊎參加合唱團。"
 ],
 "alt": [
+{
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˇ oi⁺ ki⁺ caˇ zii⁺ liauˋ 。",
+"s": "audio/大埔腔/94.mp3",
+"k": []
+},
 {
 "h": "𠊎想去借兜繪本。",
 "m": "我想去借一些繪本。",
@@ -77231,6 +77380,20 @@ window.QUIZ = {
 "xfar": [],
 "alt": [
 {
+"h": "聽䟘來斯當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "ten⁺ hongˋ loiˇ sii⁺ dong⁺ hoˆ gauˆ 。ngaiˇ tinˋ chogˋ oi⁺ kiˋ 。",
+"s": "audio/大埔腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去啊！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˆ hanˆ dedˆ gai⁺ gi⁺ fuiˋ dong⁺ rhenˇ oi⁺ kiˋ a⁺！",
+"s": "audio/大埔腔/186.mp3",
+"k": []
+},
+{
 "h": "恁重要个活動，仰使得毋參加呢?",
 "m": "這麼重要的活動，怎麼可以錯過呢?",
 "p": "anˆ chungˋ rheuˋ gai⁺ fadˋ tungˋ ，ngiongˆ siiˆ dedˆ mˇ cam⁺ ga⁺ ne⁺ ?",
@@ -77599,7 +77762,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"聽䟘來斯當好搞。𠊎定著愛去。"
+],
 "alt": []
 },
 {
@@ -88739,7 +88904,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"若係你愛去，記得湊𠊎共下來去。"
+],
 "alt": [
 {
 "h": "恁重要个活動，仰使得毋參加呢?",
@@ -89202,8 +89369,25 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
-"alt": []
+"xfar": [
+"若係你愛去，記得湊𠊎共下來去。"
+],
+"alt": [
+{
+"h": "聽䟘來斯當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "ten⁺ hongˋ loiˇ sii⁺ dong⁺ hoˆ gauˆ 。ngaiˇ tinˋ chogˋ oi⁺ kiˋ 。",
+"s": "audio/大埔腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去啊！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˆ hanˆ dedˆ gai⁺ gi⁺ fuiˋ dong⁺ rhenˇ oi⁺ kiˋ a⁺！",
+"s": "audio/大埔腔/186.mp3",
+"k": []
+}
+]
 },
 {
 "id": 59,
@@ -92559,7 +92743,11 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"該𠊎可能會報名兩門，一門同食有關，另外一門學實用个外語。",
+"該斯還較無問題咧！𫣆等共下來去報名啦！",
+"恁罕得个機會當然愛去啊！"
+],
 "alt": [
 {
 "h": "𠊎吂決定。你有麼个建議無?",
@@ -93261,9 +93449,17 @@ window.QUIZ = {
 }
 ],
 "xfar": [
+"𠊎堵好乜愛去尋書。",
 "𠊎參加合唱團。"
 ],
 "alt": [
+{
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngai oiˋ kiuˋ ca ziiˇ liauˊ。",
+"s": "audio/饒平腔/94.mp3",
+"k": []
+},
 {
 "h": "𠊎想去借兜人公書。",
 "m": "我想去借一些繪本。",
@@ -100378,6 +100574,20 @@ window.QUIZ = {
 "xfar": [],
 "alt": [
 {
+"h": "聽起來就當好爽。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tenˇ hiˋ/kiˋ loi ciuˊ dongˇ hoˋ songˋ。ngai tinˊ chog oiˋ kiuˋ。",
+"s": "audio/饒平腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ hanˋ dedˋ gaiˋ giˇ fuiˊ dongˇ rhien/rhan oiˋ kiuˋ loˊ！",
+"s": "audio/饒平腔/186.mp3",
+"k": []
+},
+{
 "h": "恁重要个活動，仰做得毋去參加呢？",
 "m": "這麼重要的活動，怎麼可以錯過呢?",
 "p": "anˋ chungˊ rhauˋ gaiˋ fad tungˊ，ngiongˋ zoˋ dedˋ m kiuˋ camˇ gaˇ noˇ？",
@@ -100766,7 +100976,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"聽起來就當好爽。𠊎定著愛去。"
+],
 "alt": []
 },
 {
@@ -111506,7 +111718,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"係你愛去，記得湊𠊎共下來去。"
+],
 "alt": [
 {
 "h": "恁重要个活動，仰做得毋去參加呢？",
@@ -111977,8 +112191,25 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
-"alt": []
+"xfar": [
+"係你愛去，記得湊𠊎共下來去。"
+],
+"alt": [
+{
+"h": "聽起來就當好爽。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tenˇ hiˋ/kiˋ loi ciuˊ dongˇ hoˋ songˋ。ngai tinˊ chog oiˋ kiuˋ。",
+"s": "audio/饒平腔/152.mp3",
+"k": []
+},
+{
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ hanˋ dedˋ gaiˋ giˇ fuiˊ dongˇ rhien/rhan oiˋ kiuˋ loˊ！",
+"s": "audio/饒平腔/186.mp3",
+"k": []
+}
+]
 },
 {
 "id": 59,
@@ -115198,7 +115429,11 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"該𠊎可能會報名兩門，一門摎食有關，另外一門學隻實用个外語。",
+"該就還較無問題了！𫣆俚共下來去報名哪！",
+"恁罕得个機會當然愛去囉！"
+],
 "alt": [
 {
 "h": "𠊎還吂決定。你有麼个建議無？",
@@ -115916,9 +116151,17 @@ window.QUIZ = {
 }
 ],
 "xfar": [
+"𠊎堵好嘛討去尋書。",
 "𠊎參加合唱團。"
 ],
 "alt": [
+{
+"h": "𠊎討去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˋ tooˆ kuiˆ caˋ zuˇ leeu 。",
+"s": "audio/詔安腔/94.mp3",
+"k": []
+},
 {
 "h": "𠊎想討去借一兜繪本。",
 "m": "我想去借一些繪本。",
@@ -123153,6 +123396,20 @@ window.QUIZ = {
 "xfar": [],
 "alt": [
 {
+"h": "聽起來即真好賞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tenˇ kiˆ loiˋ cidˋ zhinˇ hooˆ songˆ 。ngaiˋ ten choo oiˆ kuiˆ 。",
+"s": "audio/詔安腔/152.mp3",
+"k": []
+},
+{
+"h": "恁難得个機會，當然愛去！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "nginˆ nanˋ dedˊ e ki fui ，dongˇ rhenˋ oiˆ kuiˆ！",
+"s": "audio/詔安腔/186.mp3",
+"k": []
+},
+{
 "h": "恁要緊个活動，仰子會用閬過？",
 "m": "這麼重要的活動，怎麼可以錯過呢?",
 "p": "nginˆ rhioˆ ginˆ e ua tung ，ngiong zuˆ bbue rhung lungˆ gooˆ？",
@@ -123489,7 +123746,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"聽起來即真好賞。𠊎定著愛去。"
+],
 "alt": []
 },
 {
@@ -134005,7 +134264,9 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"你若討去，記得招𠊎作垺去。"
+],
 "alt": [
 {
 "h": "恁要緊个活動，仰子會用閬過？",
@@ -134372,8 +134633,25 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
-"alt": []
+"xfar": [
+"你若討去，記得招𠊎作垺去。"
+],
+"alt": [
+{
+"h": "聽起來即真好賞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tenˇ kiˆ loiˋ cidˋ zhinˇ hooˆ songˆ 。ngaiˋ ten choo oiˆ kuiˆ 。",
+"s": "audio/詔安腔/152.mp3",
+"k": []
+},
+{
+"h": "恁難得个機會，當然愛去！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "nginˆ nanˋ dedˊ e ki fui ，dongˇ rhenˋ oiˆ kuiˆ！",
+"s": "audio/詔安腔/186.mp3",
+"k": []
+}
+]
 },
 {
 "id": 59,
@@ -137393,7 +137671,11 @@ window.QUIZ = {
 ]
 }
 ],
-"xfar": [],
+"xfar": [
+"恁𠊎可能會報名兩門，一門和食个有關，猶一門學一個實用个外語。",
+"恁即擱較無問題啊！𫣆人作垺去報名！",
+"恁難得个機會，當然愛去！"
+],
 "alt": [
 {
 "h": "𠊎猶吂決定。你有麼个建議無?",
@@ -137472,6 +137754,548 @@ window.QUIZ = {
 ]
 }
 ]
+}
+]
+};
+window.QUIZ_EXTRA = {
+"四縣腔": [
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˇ oi hi caˇ ziiˊ liau 。",
+"s": "audio/四縣腔/94.mp3",
+"k": []
+}
+},
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎堵好乜愛去尋書。",
+"m": "我剛好也要去找書。",
+"p": "ngaiˇ duˋ hoˋ me oi hi qimˇ suˊ 。",
+"s": "audio/四縣腔/95.mp3",
+"k": []
+}
+},
+{
+"topic": "多元選修",
+"decoy": true,
+"a": {
+"h": "該𠊎可能會報名兩門，一門同食有關，另外一門學隻實用个外語。",
+"m": "那我可能會報名兩門，一門與吃有關，另一門學個實用的外語。",
+"p": "ge ngaiˇ koˋ nenˇ voi bo miangˇ liongˋ munˇ ，idˋ munˇ tungˇ  siid iuˊ guanˊ ，nang ngoi idˋ munˇ hog zagˋ siid iung ge ngoi ngiˊ 。",
+"s": "audio/四縣腔/146.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "聽起來就當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˊ hiˋ loiˇ qiu dongˊ hoˋ  gauˋ 。ngaiˇ tin cog oi hi 。",
+"s": "audio/四縣腔/152.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "若係你愛去，記得湊𠊎共下去。",
+"m": "如果你要去，記得邀我一起去。",
+"p": "na he nˇ oi hi ，gi dedˋ ceu ngaiˇ kiung ha  hi 。",
+"s": "audio/四縣腔/156.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "聽這擺來个交換生講，佢兜乜會在𫣆學校回訪該下擔任接待个學生仔。",
+"m": "聽這次來的交換生說，他們也會在我們學校回訪時擔任接待的學生。",
+"p": "tangˊ iaˋ baiˋ loiˇ ge gauˊ von  senˊ gongˋ ，giˇ deuˊ me voi di enˊ hog gauˋ fiˇ fongˋ ge ha damˊ im jiabˋ tai ge hog sangˊ eˋ 。",
+"s": "audio/四縣腔/184.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "該就較無問題了！𫣆俚共下來去報名。",
+"m": "那就更沒問題了！我們一起去報名吧！",
+"p": "ge qiu ka moˇ mun tiˇ leˋ ！enˊ liˋ kiung ha loiˇ hi bo miangˇ 。",
+"s": "audio/四縣腔/185.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ hanˋ dedˋ ge giˊ fi dongˊ ienˇ oi hi loˋ！",
+"s": "audio/四縣腔/186.mp3",
+"k": []
+}
+}
+],
+"南四縣腔": [
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˇ oi hi caˇ ziiˊ liau 。",
+"s": "audio/南四縣腔/94.mp3",
+"k": []
+}
+},
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎堵好乜愛去尋書。",
+"m": "我剛好也要去找書。",
+"p": "ngaiˇ duˋ hoˋ me oi hi qimˇ suˊ 。",
+"s": "audio/南四縣腔/95.mp3",
+"k": []
+}
+},
+{
+"topic": "多元選修",
+"decoy": true,
+"a": {
+"h": "該𠊎可能會報名兩門，一門同食有關，另外一門學習實用个外語。",
+"m": "那我可能會報名兩門，一門與吃有關，另一門學個實用的外語。",
+"p": "ge ngaiˇ koˋ nenˇ voi bo miangˇ liongˋ munˇ ，idˋ munˇ tungˇ siid iuˊ guanˊ ，nang ngoi idˋ munˇ hog xib siid iung ge ngoi ngiˊ 。",
+"s": "audio/南四縣腔/146.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "聽起來就蓋好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˊ hiˋ loiˇ qiu goi hoˋ gauˋ。ngaiˇ tin cog oi hi 。",
+"s": "audio/南四縣腔/152.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "係你愛去，記得邀𠊎共下來去。",
+"m": "如果你要去，記得邀我一起去。",
+"p": "he ngˇ oi hi ，gi dedˋ ieuˊ ngaiˇ kiung ha loiˇ hi 。",
+"s": "audio/南四縣腔/156.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "聽這擺來个交換生講，佢等乜會在𠊎等學校回訪該下擔任接待个學生仔。",
+"m": "聽這次來的交換生說，他們也會在我們學校回訪時擔任接待的學生。",
+"p": "tangˊ iaˋ baiˋ loiˇ ge gauˊ von senˊ gongˋ，iˇ nenˊ/denˊ me voi tiˊ ngaiˇ nenˊ/denˊ hog gauˋ fiˇ fongˋ ge ha damˊ im jiabˋ tai ge hog sangˊ eˋ 。",
+"s": "audio/南四縣腔/184.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "該就較無問題咧！𠊎等共下來去報名哪！",
+"m": "那就更沒問題了！我們一起去報名吧！",
+"p": "ge qiu go moˇ mun tiˇ eˇ！ngaiˇ nenˊ/denˊ kiung ha loiˇ hi bo miangˇ na ！",
+"s": "audio/南四縣腔/185.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "恁罕得个機會當然愛去喔！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ honˋ dedˋ ge giˊ fi dongˊ ianˇ oi hi oˊ！",
+"s": "audio/南四縣腔/186.mp3",
+"k": []
+}
+}
+],
+"海陸腔": [
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngai oiˇ hiˇ ca ziiˋ liau⁺ 。",
+"s": "audio/海陸腔/94.mp3",
+"k": []
+}
+},
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎堵好乜愛去尋書。",
+"m": "我剛好也要去找書。",
+"p": "ngai duˊ hoˊ meˇ oiˇ hiˇ cim shuˋ 。",
+"s": "audio/海陸腔/95.mp3",
+"k": []
+}
+},
+{
+"topic": "多元選修",
+"decoy": true,
+"a": {
+"h": "該𠊎可能會報名兩門，一門摎食有關，另外一門學隻實用个外語。",
+"m": "那我可能會報名兩門，一門與吃有關，另一門學個實用的外語。",
+"p": "gai ngai koˊ nen voi⁺ boˇ miang liongˊ mun ，rhid mun lauˋ shidˋ rhiuˋ guanˋ ，nang⁺ ngoi⁺ rhid mun hogˋ zhag shidˋ rhung⁺ gaiˇ ngoi⁺ ngiˋ 。",
+"s": "audio/海陸腔/146.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "聽起來就當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tangˇ hiˊ loi  ciu⁺ dongˋ hoˊ gauˊ 。ngai tin⁺ chogˋ oiˇ hiˇ 。",
+"s": "audio/海陸腔/152.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "係你愛去，記得湊𠊎共下去。",
+"m": "如果你要去，記得邀我一起去。",
+"p": "heˇ ngi oiˇ hiˇ ，giˇ ded ceuˇ ngai kiung⁺ ha⁺  hiˇ 。",
+"s": "audio/海陸腔/156.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "聽這擺來个交換生講，佢兜乜會在𫣆俚學校回訪該下擔任接待个學生仔。",
+"m": "聽這次來的交換生說，他們也會在我們學校回訪時擔任接待的學生。",
+"p": "tangˇ liaˊ baiˊ loi gaiˇ gauˋ von⁺ senˋ gongˊ ，gi deuˋ meˇ voi⁺ diˇ enˋ li hogˋ gauˊ fui fongˊ gai ha⁺ damˋ rhim⁺ ziab tai⁺ gaiˇ hogˋ sangˋ er 。",
+"s": "audio/海陸腔/184.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "該就較無問題了！𫣆俚共下來去報名哪！",
+"m": "那就更沒問題了！我們一起去報名吧！",
+"p": "gai ciu⁺ haˇ mo munˇ ti leˋ！enˋ li kiung⁺ ha⁺ loi hiˇ boˇ miang na⁺ ！",
+"s": "audio/海陸腔/185.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˊ hanˊ ded gaiˇ giˋ fui⁺ dongˋ rhan oiˇ hiˇ lo！",
+"s": "audio/海陸腔/186.mp3",
+"k": []
+}
+}
+],
+"大埔腔": [
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˇ oi⁺ ki⁺ caˇ zii⁺ liauˋ 。",
+"s": "audio/大埔腔/94.mp3",
+"k": []
+}
+},
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎堵好乜愛去尋書。",
+"m": "我剛好也要去找書。",
+"p": "ngaiˇ duˆ hoˆ me⁺ oi⁺ ki⁺ cimˇ shu⁺ 。",
+"s": "audio/大埔腔/95.mp3",
+"k": []
+}
+},
+{
+"topic": "多元選修",
+"decoy": true,
+"a": {
+"h": "該𠊎可能會報名兩門，一門同食有關，另外一門學實用个外語。",
+"m": "那我可能會報名兩門，一門與吃有關，另一門學個實用的外語。",
+"p": "gaiˋ ngaiˇ koˆ nenˇ voi⁺ boˋ miangˇ liongˆ munˇ ，rhidˆ munˇ tungˇ shidˋ rhiu⁺ guan⁺ ，nangˋ nguaiˋ rhidˆ munˇ hogˋ shidˋ rhungˋ gai⁺ nguaiˋ ngi⁺ 。",
+"s": "audio/大埔腔/146.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "聽䟘來斯當好搞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "ten⁺ hongˋ loiˇ sii⁺ dong⁺ hoˆ gauˆ 。ngaiˇ tinˋ chogˋ oi⁺ kiˋ 。",
+"s": "audio/大埔腔/152.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "若係你愛去，記得湊𠊎共下來去。",
+"m": "如果你要去，記得邀我一起去。",
+"p": "na⁺he⁺ hnˇ oi⁺ kiˋ，giˋ dedˆ ceuˋ ngaiˇ kiungˋ haˋ loiˇ kiˋ。",
+"s": "audio/大埔腔/156.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "聽這擺來个交換生講，厥等乜會在𫣆等學校回訪該下擔任接待个學生。",
+"m": "聽這次來的交換生說，他們也會在我們學校回訪時擔任接待的學生。",
+"p": "ten⁺ liaˆ baiˆ loiˇ gai⁺ gau⁺ vanˋ sen⁺ gongˆ ，gia⁺ nenˊ me⁺ voi⁺ to⁺ en⁺ nenˊ hogˋ gauˆ fuiˇ fongˆ gaiˋ haˋ dam⁺ rhimˋ ziabˆ taiˋ gai⁺ hogˋ sang⁺。",
+"s": "audio/大埔腔/184.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "該斯還較無問題咧！𫣆等共下來去報名啦！",
+"m": "那就更沒問題了！我們一起去報名吧！",
+"p": "gaiˋ sii⁺ hanˇ ka⁺ moˇ munˋ tiˇ le⁺！en⁺ nenˊ kiungˋ haˋ liˊ boˋ miangˇ laˆ ！",
+"s": "audio/大埔腔/185.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "恁罕得个機會當然愛去啊！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˆ hanˆ dedˆ gai⁺ gi⁺ fuiˋ dong⁺ rhenˇ oi⁺ kiˋ a⁺！",
+"s": "audio/大埔腔/186.mp3",
+"k": []
+}
+}
+],
+"饒平腔": [
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎愛去查資料。",
+"m": "我要去查資料。",
+"p": "ngai oiˋ kiuˋ ca ziiˇ liauˊ。",
+"s": "audio/饒平腔/94.mp3",
+"k": []
+}
+},
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎堵好乜愛去尋書。",
+"m": "我剛好也要去找書。",
+"p": "ngai duˋ hoˋ meˋ oiˋ kiuˋ cim shuˇ。",
+"s": "audio/饒平腔/95.mp3",
+"k": []
+}
+},
+{
+"topic": "多元選修",
+"decoy": true,
+"a": {
+"h": "該𠊎可能會報名兩門，一門摎食有關，另外一門學隻實用个外語。",
+"m": "那我可能會報名兩門，一門與吃有關，另一門學個實用的外語。",
+"p": "gai ngai koˋ nen voiˊ boˋ miang liongˋ mun，rhidˋ mun lauˇ shed/shid rhiuˇ guanˇ，nangˊ nguaiˊ rhidˋ mun hog zhagˋ shid rhiungˊ gaiˋ nguaiˊ ngiˇ。",
+"s": "audio/饒平腔/146.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "聽起來就當好爽。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tenˇ hiˋ/kiˋ loi ciuˊ dongˇ hoˋ songˋ。ngai tinˊ chog oiˋ kiuˋ。",
+"s": "audio/饒平腔/152.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "係你愛去，記得湊𠊎共下來去。",
+"m": "如果你要去，記得邀我一起去。",
+"p": "heˊ ngi oiˋ kiuˋ，giˋ dedˋ ceuˋ ngai kiungˊ haˊ loi kiuˋ。",
+"s": "audio/饒平腔/156.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "聽這擺來个交換生講，佢兜乜會在𫣆俚學校回訪該下擔任接待个學生。",
+"m": "聽這次來的交換生說，他們也會在我們學校回訪時擔任接待的學生。",
+"p": "tenˇ liˋ baiˋ loi gaiˋ gauˇ vanˊ senˇ gongˋ，gi deuˇ meˋ voiˊ doˋ enˇ li hog gauˋ fui fongˋ gai haˊ damˇ rhimˊ ziabˋ taiˊ gaiˋ hog senˇ。",
+"s": "audio/饒平腔/184.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "該就還較無問題了！𫣆俚共下來去報名哪！",
+"m": "那就更沒問題了！我們一起去報名吧！",
+"p": "gai ciuˊ han kaˋ mo munˋ ti leˋ！enˇ li kiungˊ haˊ loi kiuˋ boˋ miang naˊ！",
+"s": "audio/饒平腔/185.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "恁罕得个機會當然愛去囉！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "anˋ hanˋ dedˋ gaiˋ giˇ fuiˊ dongˇ rhien/rhan oiˋ kiuˋ loˊ！",
+"s": "audio/饒平腔/186.mp3",
+"k": []
+}
+}
+],
+"詔安腔": [
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎討去查資料。",
+"m": "我要去查資料。",
+"p": "ngaiˋ tooˆ kuiˆ caˋ zuˇ leeu 。",
+"s": "audio/詔安腔/94.mp3",
+"k": []
+}
+},
+{
+"topic": "圖書館借書",
+"decoy": true,
+"a": {
+"h": "𠊎堵好嘛討去尋書。",
+"m": "我剛好也要去找書。",
+"p": "ngaiˋ duˆ hooˆ maˇ tooˆ kuiˆ cimˋ shiˇ 。",
+"s": "audio/詔安腔/95.mp3",
+"k": []
+}
+},
+{
+"topic": "多元選修",
+"decoy": true,
+"a": {
+"h": "恁𠊎可能會報名兩門，一門和食个有關，猶一門學一個實用个外語。",
+"m": "那我可能會報名兩門，一門與吃有關，另一門學個實用的外語。",
+"p": "anˊ ngaiˋ kooˆ nenˋ bbue booˆ miangˋ liongˆ munˋ ，rhidˊ munˋ ham shiedˋ e rhiuˇ guanˇ ，iauˋ rhidˊ munˋ hoo rhidˊ gaiˆ shidˋ rhung e nguai ngiˆ 。",
+"s": "audio/詔安腔/146.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "聽起來即真好賞。𠊎定著愛去。",
+"m": "聽起來就很好玩。我一定要去。",
+"p": "tenˇ kiˆ loiˋ cidˋ zhinˇ hooˆ songˆ 。ngaiˋ ten choo oiˆ kuiˆ 。",
+"s": "audio/詔安腔/152.mp3",
+"k": []
+}
+},
+{
+"topic": "園遊會",
+"decoy": true,
+"a": {
+"h": "你若討去，記得招𠊎作垺去。",
+"m": "如果你要去，記得邀我一起去。",
+"p": "henˋ naˆ tooˆ kuiˆ ，kiˆ dedˊ zhioˇ ngaiˋ zooˊ puˋ kuiˆ 。",
+"s": "audio/詔安腔/156.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "聽這擺來个交換生講，佢人嘛會在𫣆人學校回訪个時擔任接待个學生。",
+"m": "聽這次來的交換生說，他們也會在我們學校回訪時擔任接待的學生。",
+"p": "tenˇ liˊ baiˆ loiˋ e gauˇ bban senˇ gongˆ ，guiˋ nginˋ maˇ bbue da eenˇ nginˋ hoo hau fueˋ fongˆ e shiˋ damˇ rhim ziabˊ tai e hoo senˇ 。",
+"s": "audio/詔安腔/184.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "恁即擱較無問題啊！𫣆人作垺去報名！",
+"m": "那就更沒問題了！我們一起去報名吧！",
+"p": "anˊ cidˋ gooˊ kaˆ moˋ mun teˋ aˆ ！eenˇ nginˋ zooˊ puˋ kuiˆ booˆ miangˋ ！",
+"s": "audio/詔安腔/185.mp3",
+"k": []
+}
+},
+{
+"topic": "交換學生",
+"decoy": true,
+"a": {
+"h": "恁難得个機會，當然愛去！",
+"m": "這麼難得的機會當然要去囉！",
+"p": "nginˆ nanˋ dedˊ e ki fui ，dongˇ rhenˋ oiˆ kuiˆ！",
+"s": "audio/詔安腔/186.mp3",
+"k": []
+}
 }
 ]
 };
