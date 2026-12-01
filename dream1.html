@@ -1489,14 +1489,15 @@ const VN = {
 };
 // 前導故事（劇本「▼前導故事」）
 const PROLOGUE = [
-  { who: "你", hero: VN.heroSleepy, stand: null, text: "今天天氣真暖" },                                  // 快睡著
-  { who: "你", hero: VN.heroClosed, text: "好想睡覺……", fx: () => Eyes.close() },                       // 眼睛閉起來（眼皮慢慢闔上）
-  { who: "神秘同學", stand: VN.mysteryPx, fx: () => Eyes.clear(), text: "怎麼會有人類在這裡，嗯嗯……你看起來有很會客語呢。" },
-  { who: "你", hero: VN.heroOpen, text: "你是誰？" },                                                     // 眼睛睜開
-  { who: "神秘同學", text: "如何破除這夢境，就要看看你的能力了。" },
+  { who: "你", hero: VN.heroSleepy, stand: null, text: "午餐吃好飽，太陽又暖暖的……" },                    // 快睡著
+  { who: "你", hero: VN.heroClosed, text: "趴一下……一下下就好……", fx: () => Eyes.close() },             // 眼睛閉起來（眼皮慢慢闔上）
+  { who: "神秘同學", stand: VN.mysteryPx, fx: () => Eyes.clear(), text: "咦？怎麼有人睡進這個夢裡來了？嗯嗯……你看起來有很會客語呢。" },
+  { who: "你", hero: VN.heroOpen, text: "你是誰？這裡是哪裡？" },                                         // 眼睛睜開
+  { who: "神秘同學", text: "這裡是殭屍們睡覺的地方。" },
+  { who: "神秘同學", text: "如何破除夢境、離開這裡，就要看看你的客語能力了。" },
   { who: "神秘同學", text: "這裡有七層夢境，依照情境回答正確句子吧！小心不要說錯話，被殭屍們發現。" },
-  { who: "神秘同學", text: "破一層夢境就可以得到一張符紙。加油吧！" },
-  { who: "你", hero: VN.heroSurprised, text: "欸！",                                                      // 驚訝 → 閃一閃變像素畫
+  { who: "神秘同學", text: "破一層夢境就可以得到一張符紙，等一下用得到。加油吧！" },
+  { who: "你", hero: VN.heroSurprised, text: "欸？等等，我還沒準備好——",                                  // 驚訝 → 閃一閃變像素畫
     fx: () => setTimeout(() => flickerTo($("vnHero"), VN.heroSurprisedPx), 500) },
 ];
 let starting = false;
