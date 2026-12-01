@@ -756,7 +756,7 @@ const loadScript = src => new Promise((ok, fail) => {
   s.onload = ok; s.onerror = () => { s.remove(); fail(new Error("載入失敗：" + src)); };
   document.head.appendChild(s);
 });
-const QUIZ_V = "20261201e";   // 題庫有改（重跑 build_data.py）就換這個版本號
+const QUIZ_V = "20261201f";   // 題庫有改（重跑 build_data.py）就換這個版本號
 const quizLoads = {};
 function loadQuiz(d) {
   if (window.QUIZ?.[d]) return Promise.resolve();
