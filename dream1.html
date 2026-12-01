@@ -182,14 +182,15 @@
     --rv-ink: #302737;
     --rv-muted: #665c6d;
     box-sizing: border-box;
-    width: min(760px, calc(100vw - 32px));
+    width: 100%;   /* 和上面的成績卡、排行榜卡同寬 */
     padding: 1.45rem;
     background: #fff8ec;
     border: 3px solid #4c355c;
-    border-radius: 4px;
+    border-radius: 28px;   /* 圓角同排行榜卡（手機 28px、600px 以上 32px），邊框維持像素風 */
     box-shadow: inset 0 0 0 2px #e5c08a, 0 5px 0 #33253f;
     color: var(--rv-ink);
   }
+  @media (min-width: 600px) { .rv-panel { border-radius: 32px; } }
   .rv-panel > h2 { margin: 0 0 1rem; color: #3b2d4f; font-size: 1.55rem; scroll-margin-top: 3.5rem; }
   .rv-list, .rv-items { display: grid; gap: .75rem; }
   .rv-list { gap: 1.25rem; }
@@ -589,17 +590,18 @@
               <h2>聽客語，選回答</h2>
               <strong class="dg-round-points">70 分</strong>
             </header>
-            <p>聽神秘同學說客語，從 3 句客語中選出最合適的回答。</p>
-            <p>共 7 題，答對一題得 10 分，還會收到一張符紙。</p>
+            <p>神秘同學會用客語跟你說話，從 3 句回答中選出最合適的一句。</p>
+            <p>共 7 題，答對一題得 10 分，還能收到一張符紙。</p>
           </article>
           <article class="dg-round s2">
             <header class="dg-round-head">
               <span class="dg-round-icon" aria-hidden="true"><img src="ui/talisman.svg" alt=""></span>
               <span class="dg-round-stage">第二關</span>
-              <h2>畫聲調，解開夢境</h2>
+              <h2>畫聲調，封印殭屍王</h2>
               <strong class="dg-round-points">30 分</strong>
             </header>
-            <p>照著拼音畫出聲調，畫得越準，分數越高。</p>
+            <p>聽詞語發音，照著拼音一字一字畫出聲調。</p>
+            <p>共 3 隻殭屍，畫得越準分數越高，記得在殭屍走到面前前封印完！</p>
           </article>
         </div>
         <p class="dg-rule"><span class="star-icon" aria-hidden="true">★</span><strong>滿分 100 分。分數相同時，用時較短的人排名較前。</strong></p>
