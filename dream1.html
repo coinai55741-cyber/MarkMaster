@@ -132,6 +132,7 @@
   .lobby-rank-modal-list li:nth-child(-n+4):not(.m-head) { background: #fffbdf; border-color: #fde047; }
   .lobby-rank-modal-list li:nth-child(n+5) { background: #fff; border-color: #e5edf2; }
   .lobby-rank-modal-list li.me { background: #eef7f1 !important; border-color: #168276 !important; }
+  .lobby-rank-modal-note { display: block; margin-top: 14px; }
   .m-score { text-align: right; color: #836225; font-variant-numeric: tabular-nums; }
   /* 說明頁：睡著的學生頭上漂浮的符紙（疊在背景上，位置用背景的 320×180 座標換算，見 placeLobbyFu） */
   .lobby-fu { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }   /* 最上層（排行榜彈窗 9999 還是蓋得住它） */
@@ -719,7 +720,7 @@
         <div class="result-rank-head"><span>排名</span><span>學員</span><span>分數</span><span>計時</span></div>
         <ol class="result-rank-list" id="resRankList"></ol>
         <p class="rank-foot">目前共 <b id="resPeople">0</b> 人參加，共玩 <b id="resPlays">0</b> 次</p>
-        <aside class="result-ranking-note"><b>注意事項</b><ol><li>同分且作答時間相同時，依活動參加先後進行排序。</li><li>本遊戲獎項僅頒發第 1–6 名；第 7–10 名請再接再厲！</li></ol></aside>
+        <aside class="result-ranking-note"><b>注意事項</b><ol><li>同分且作答時間相同時，依活動參加先後進行排序。</li><li>本遊戲獎項僅頒發第 1–6 名，請再接再厲！</li></ol></aside>
       </section>
       <section class="rv-panel" aria-labelledby="sentence-review-title">
         <h2 id="sentence-review-title">題目回顧</h2>
@@ -735,6 +736,7 @@
       <div class="lobby-rank-modal-content">
         <div class="lobby-rank-modal-summary"><p>您目前的排名：<b id="mMyRank">--</b></p><p>最佳分數：<b id="mMyScore">--</b></p><p>最佳紀錄：<b id="mMyBest">--</b></p></div>
         <ol class="lobby-rank-modal-list" id="mList"></ol>
+        <aside class="result-ranking-note lobby-rank-modal-note"><b>注意事項</b><ol><li>同分且作答時間相同時，依活動參加先後進行排序。</li><li>本遊戲獎項僅頒發第 1–6 名，請再接再厲！</li></ol></aside>   <!-- 和成績頁排行榜的注意事項同一套樣式 -->
       </div>
       <footer><button class="secondary" id="rankClose2">關閉彈窗</button></footer>
     </article>
@@ -807,9 +809,10 @@ const medal = rank => rank <= 3
   : `<b>${rank}</b>`;
 // 排行榜資料之後會來自後端：名次、分數、時間一律先轉成數字再放進畫面
 const cleanEntry = e => e && { ...e, rank: Math.max(1, parseInt(e.rank, 10) || 1), score: Number(e.score) || 0, elapsedMs: Number(e.elapsedMs) || 0 };
+const SHOW_TOP = 6;   // 排行榜只列前 6 名（獎項名額）
 function cleanBoard(lb) {
   if (!lb) return lb;
-  return { ...lb, entries: (lb.entries || []).map(cleanEntry), myEntry: cleanEntry(lb.myEntry), participantCount: parseInt(lb.participantCount, 10) || 0, playCount: parseInt(lb.playCount, 10) || 0, runRank: parseInt(lb.runRank, 10) || null };
+  return { ...lb, entries: (lb.entries || []).map(cleanEntry).filter(e => e && e.rank <= SHOW_TOP), myEntry: cleanEntry(lb.myEntry), participantCount: parseInt(lb.participantCount, 10) || 0, playCount: parseInt(lb.playCount, 10) || 0, runRank: parseInt(lb.runRank, 10) || null };
 }
 function renderLobbyBoard() {
   const lb = leaderboard; if (!lb) return;
@@ -818,7 +821,7 @@ function renderLobbyBoard() {
   $("lbTop5").innerHTML = lb.entries.slice(0, 5).map(e => `<li><span class="lobby-rank-place" tabindex="0" aria-label="第 ${e.rank} 名，${esc(e.displayName)}，計時 ${formatRankTime(e.elapsedMs)}，分數 ${e.score}">${medal(e.rank)}</span><span class="lobby-rank-name">${esc(e.displayName)}</span><time>${formatRankTime(e.elapsedMs)}</time></li>`).join("");
   $("lbMyScore").textContent = lb.myEntry ? lb.myEntry.score.toFixed(2) : "--";
   $("mMyRank").textContent = $("lbMyRank").textContent; $("mMyScore").textContent = $("lbMyScore").textContent; $("mMyBest").textContent = $("lbMyBest").textContent;
-  // 總排名彈窗：前 10 名，多一欄分數（分數到小數 2 位），自己那列標出來
+  // 總排名彈窗：前 6 名（SHOW_TOP），多一欄分數（分數到小數 2 位），自己那列標出來
   $("mList").innerHTML = `<li class="m-head" aria-hidden="true"><span>名次</span><span>學員</span><span>分數</span><span>計時</span></li>` +
     lb.entries.map(e => `<li${e.mine ? ' class="me"' : ""}><span class="lobby-rank-modal-place" tabindex="0" aria-label="第 ${e.rank} 名，${esc(e.displayName)}，分數 ${e.score.toFixed(2)}，計時 ${formatRankTime(e.elapsedMs)}">${medal(e.rank)}</span><span class="lobby-rank-modal-name">${esc(e.displayName)}${e.mine ? "（你）" : ""}</span><b class="m-score">${e.score.toFixed(2)}</b><time>${formatRankTime(e.elapsedMs)}</time></li>`).join("");
 
@@ -1635,7 +1638,7 @@ function renderResult() {
   $("resTime").textContent = formatTime(st.elapsed); $("resScore").textContent = `${(st.score + (st.score2 || 0)).toFixed(2)}分`;
   const row = (e, cls) => `<li class="${cls}"><span class="result-rank-place" tabindex="0" aria-label="第 ${e.rank} 名，${esc(e.displayName)}，計時 ${formatRankTime(e.elapsedMs)}，分數 ${e.score}">${medal(e.rank)}</span><span>${esc(e.displayName)}</span><span>${Number.isInteger(e.score) ? e.score : e.score.toFixed(2)}</span><time>${formatRankTime(e.elapsedMs)}</time></li>`;
   let html = lb.entries.map(e => row(e, e.mine ? "mine" : "")).join("");
-  if (me && me.rank > 10) html += `<li class="result-rank-ellipsis" aria-hidden="true"><span>·</span><span>·</span><span>·</span></li>` + row(me, "mine out-of-top-ten");
+  if (me && me.rank > SHOW_TOP) html += `<li class="result-rank-ellipsis" aria-hidden="true"><span>·</span><span>·</span><span>·</span></li>` + row(me, "mine out-of-top-ten");
   $("resRankList").innerHTML = html;
   $("resPeople").textContent = lb.participantCount; $("resPlays").textContent = lb.playCount;
   renderReview(st.log, S2.log || []);
